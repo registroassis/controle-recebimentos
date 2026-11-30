@@ -369,6 +369,69 @@ table.fe tr.hoje td:first-child{box-shadow:inset 4px 0 0 #1e6fe0}
   table.fe td{padding:4px 5px}
   table.fe tr.vazio{display:none}
 }
+
+/* ===== Financeiro ===== */
+.fin-only{display:none!important}
+body.is-fin .fin-only{display:flex!important}
+.fi-tabs{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;gap:4px}
+.fi-tabs button{border:0;background:transparent;padding:10px 18px;border-radius:10px;font-weight:700;color:var(--muted);font-size:15px}
+.fi-tabs button.on{background:#0a1f45;color:#fff}
+.fi-step{display:flex;align-items:center;gap:10px}
+.fi-step i{font-style:normal;width:28px;height:28px;border-radius:50%;background:#0a1f45;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.fi-a{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding:18px 20px}
+.fi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
+.fi-f label{display:block;font-size:12.5px;font-weight:700;color:#0a1f45;margin-bottom:5px}
+.mi{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:11px;height:46px;padding:0 10px;background:#fff}
+.mi:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft-2)}
+.mi span{color:var(--muted);font-weight:700;margin-right:6px;font-size:13px}
+.mi input{border:0;outline:none;flex:1;min-width:0;font-size:17px;font-weight:700;text-align:right;background:transparent;color:var(--ink)}
+.mi.bad{border-color:var(--danger);background:var(--danger-bg)}
+.mi.sm{height:40px;width:150px}.mi.sm input{font-size:15px}
+table.ct td{white-space:nowrap}
+.fi-side{display:flex;flex-direction:column;gap:10px}
+.fi-box{background:#eef4fc;border-radius:14px;padding:12px 14px}
+.fi-box small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.fi-box b{display:block;font-size:22px;font-weight:800;color:#0a1f45;margin-top:3px}
+.fi-box.dark{background:#0a1f45}.fi-box.dark small{color:#c6d5ea}.fi-box.dark b{color:#fff}
+.fi-box.warn{background:var(--warn-bg)}.fi-box.warn b{color:var(--warn)}
+.fi-box.ok{background:var(--ok-bg)}.fi-box.ok b{color:var(--ok)}
+.fi-obs{grid-column:1/-1;display:grid;grid-template-columns:220px 1fr;gap:12px 14px}
+.fi-obs input.tx{width:100%;height:46px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;font-size:15px}
+table.ct{width:100%;border-collapse:collapse;font-size:14px}
+table.ct th{background:#0a1f45;color:#fff;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;padding:10px 8px;text-align:left;font-weight:700;white-space:nowrap}
+table.ct td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.ct td.nm{font-weight:800;color:#0a1f45;white-space:nowrap}
+table.ct td.nm small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+table.ct .hint{display:block;font-size:11.5px;color:var(--muted);margin-top:4px;white-space:nowrap}
+table.ct .hint button{border:0;background:none;color:#1e5fd6;font-weight:700;font-size:11.5px;padding:0;cursor:pointer}
+table.ct .md{font-weight:800;font-size:16px;color:#0a1f45;white-space:nowrap;padding-top:20px}
+table.ct .md.neg{color:var(--danger)}
+.ck{display:flex;align-items:center;gap:7px;font-weight:700;color:#0a1f45;font-size:13.5px;white-space:nowrap;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:#17704a}
+.ck em{font-style:normal;font-weight:500;color:var(--muted);font-size:12px}
+#ftChk{white-space:normal!important}
+table.ct tfoot td{background:#eaf1fb;font-weight:800;color:#0a1f45;border-top:2px solid #0a1f45}
+.st-ok{color:var(--ok);font-weight:800}.st-dif{color:var(--danger);font-weight:800}
+.fi-bar{position:sticky;bottom:0;z-index:15;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:18px;box-shadow:0 -6px 20px rgba(15,42,77,.08)}
+.fi-bar .sp{flex:1}
+.fi-bar .btn{width:auto;height:52px;padding:0 24px}
+.fi-dirty{color:var(--warn);font-weight:700;font-size:14px}
+.ultimo{background:var(--warn-bg);color:var(--warn);font-weight:700;font-size:13px;padding:5px 10px;border-radius:9px}
+@media (max-width:1180px){ .fi-a{grid-template-columns:1fr} .fi-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:600px){ .fi-grid{grid-template-columns:1fr} .fi-obs{grid-template-columns:1fr} }
+
+/* ===== Erros de caixa ===== */
+.er-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.bar-l{display:flex;align-items:center;gap:8px}
+.bar-l i{display:block;height:10px;border-radius:5px;background:#1e5fd6;min-width:2px}
+.bar-l i.r{background:#b3261e}
+.er-tag{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:7px;background:#eaf1fb;color:#1d4ea8;white-space:nowrap}
+.er-tag.auto{background:#fff2de;color:#9a5200}
+.fm-f select,.fm-f textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;background:#fff;font-family:inherit}
+.fm-f select{height:50px}
+.fm-f textarea{min-height:90px;resize:vertical}
+@media (max-width:1000px){ .er-grid{grid-template-columns:1fr} }
+@media print{ .bar-l i,.kpi.main,.er-tag{-webkit-print-color-adjust:exact;print-color-adjust:exact} .er-hide-print{display:none!important} .er-grid{grid-template-columns:1fr 1fr} }
 </style>
 </head>
 <body class="logged-out">
@@ -383,6 +446,7 @@ table.fe tr.hoje td:first-child{box-shadow:inset 4px 0 0 #1e6fe0}
       <a href="#inicio" data-r="inicio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Caixas</span></a>
       <a href="#troco" data-r="troco"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg><span>Troco</span></a>
       <a href="#fechamento" data-r="fechamento"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></svg><span>Fechamento</span></a>
+      <a href="#financeiro" data-r="financeiro" class="fin-only"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Financeiro</span></a>
       <a href="#historico" data-r="historico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Histórico</span></a>
       <a href="#admin" data-r="admin"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="13" width="3.6" height="8" rx="1"/><rect x="10.2" y="8" width="3.6" height="13" rx="1"/><rect x="16.4" y="3.5" width="3.6" height="17.5" rx="1"/></svg><span>Painel geral</span></a>
     </nav>
@@ -421,6 +485,8 @@ const FIREBASE_CONFIG = {
 };
 // E-mail do usuário do atendimento criado no Firebase (aparece já preenchido na tela de login).
 const EMAIL_PADRAO = "";
+// E-mails que enxergam a parte FINANCEIRA (a proteção de verdade está nas regras do Firestore).
+const EMAILS_FINANCEIRO = ["financeiro@registroassis.com.br"];
 const FIREBASE_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 
 /* ============================================================
@@ -477,7 +543,8 @@ const FECH_CAMPOS = [
   { k: 'onr', l: 'ONR', x: 'ONR' },
   { k: 'pix', l: 'PIX', x: 'PIX' },
   { k: 'debito', l: 'Débito', x: 'DÉBITO' },
-  { k: 'credito', l: 'Crédito', x: 'CRÉDITO' }
+  { k: 'credito', l: 'Crédito', x: 'CRÉDITO' },
+  { k: 'quebra', l: 'Quebra de caixa', x: 'QUEBRA DE CAIXA', d: 'Falta de dinheiro' }
 ];
 const FECH_EXTRAS = [
   { k: 'moedas', l: 'Moedas', x: 'MOEDAS', d: 'Moedas que ficam no caixa' },
@@ -497,9 +564,10 @@ function parseMoney(str) {
   if (!Number.isFinite(v) || v < 0 || v > MAX_CENTS) return null;
   return v;
 }
-// VALOR DEPÓSITO = RI/TD/PJ − Troco − Cheque pré − Cheque próprio − Crédito bancário − ONR − PIX − Débito − Crédito
+// VALOR DEPÓSITO = RI/TD/PJ − Troco − Cheque pré − Cheque próprio − Crédito bancário − ONR − PIX − Débito − Crédito − Quebra de caixa
+// (− Quebra de caixa: dinheiro que faltou no caixa)
 function calcDeposito(f) {
-  return (f.ri | 0) - (f.troco | 0) - (f.chequePre | 0) - (f.chequeProprio | 0) - (f.creditoBancario | 0) - (f.onr | 0) - (f.pix | 0) - (f.debito | 0) - (f.credito | 0);
+  return (f.ri | 0) - (f.troco | 0) - (f.chequePre | 0) - (f.chequeProprio | 0) - (f.creditoBancario | 0) - (f.onr | 0) - (f.pix | 0) - (f.debito | 0) - (f.credito | 0) - (f.quebra | 0);
 }
 // CAIXA = Troco do dia + soma das moedas do mês até esse dia
 function saldosCaixa(lista) {
@@ -508,12 +576,21 @@ function saldosCaixa(lista) {
   ord.forEach(f => { acc += (f.moedas | 0); out[f.dia] = (f.troco | 0) + acc; });
   return out;
 }
+// PARCELA EXPRESS — Valor recebido = crédito + débito + PIX + PEX.
+// Recebido pós-horário: entra (+) no repasse do dia em que foi lançado e sai (−) do repasse do dia seguinte lançado.
+// Valor repassado(dia) = recebido(dia) + pós-horário(dia) − pós-horário(dia anterior)
+function calcRepasses(lista) {
+  const ord = lista.slice().sort((a, b) => a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0);
+  const out = {}; let ant = 0;
+  ord.forEach(d => { const pe = (d.credito | 0) + (d.debito | 0) + (d.pix | 0) + (d.pex | 0); const pos = d.posHorario | 0; out[d.dia] = { pe, pos, posAnt: ant, rep: pe + pos - ant }; ant = pos; });
+  return out;
+}
 /*CALC-END*/
 /*IMPORT-START*/
 // Lê as planilhas de fechamento antigas: acha o cabeçalho (RI, TROCO, PIX…) e pega as linhas do mês pedido.
 function normHdr(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim(); }
-const HDR_MAP = { 'RI': 'ri', 'RI/TD/PJ': 'ri', 'RI/TDPJ': 'ri', 'RI TD PJ': 'ri', 'TROCO': 'troco', 'CHEQUE PRE': 'chequePre', 'CHEQUE PROPRIO': 'chequeProprio', 'CREDITO BANCARIO': 'creditoBancario', 'ONR': 'onr', 'PIX': 'pix', 'DEBITO': 'debito', 'CREDITO': 'credito', 'MOEDAS': 'moedas', 'DESPESAS': 'despesas', 'VALOR DEPOSITO': '_dep', 'MALOTE': '_dep', 'DEPOSITO': '_dep' };
-const IMP_KEYS = ['ri', 'troco', 'chequePre', 'chequeProprio', 'creditoBancario', 'onr', 'pix', 'debito', 'credito', 'moedas', 'despesas'];
+const HDR_MAP = { 'RI': 'ri', 'RI/TD/PJ': 'ri', 'RI/TDPJ': 'ri', 'RI TD PJ': 'ri', 'TROCO': 'troco', 'CHEQUE PRE': 'chequePre', 'CHEQUE PROPRIO': 'chequeProprio', 'CREDITO BANCARIO': 'creditoBancario', 'ONR': 'onr', 'PIX': 'pix', 'DEBITO': 'debito', 'CREDITO': 'credito', 'MOEDAS': 'moedas', 'DESPESAS': 'despesas', 'QUEBRA DE CAIXA': 'quebra', 'QUEBRA': 'quebra', 'VALOR DEPOSITO': '_dep', 'MALOTE': '_dep', 'DEPOSITO': '_dep' };
+const IMP_KEYS = ['ri', 'troco', 'chequePre', 'chequeProprio', 'creditoBancario', 'onr', 'pix', 'debito', 'credito', 'quebra', 'moedas', 'despesas'];
 function serialToDia(n) { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 86400000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
 function cellMoney(c) {
   if (!c) return 0;
@@ -626,7 +703,12 @@ const Local = {
   subFech(mes, cb) { return this.watch(() => { const all = this.read('rc_fech', {}); cb(Object.entries(all).map(([id, d]) => ({ id, d })).filter(x => x.d && x.d.mes === mes)); }); },
   async writeFech(id, body) { const all = this.read('rc_fech', {}); all[id] = body; localStorage.setItem('rc_fech', JSON.stringify(all)); this.emit(); },
   async delFech(id) { const all = this.read('rc_fech', {}); delete all[id]; localStorage.setItem('rc_fech', JSON.stringify(all)); this.emit(); },
-  async writeNomes(o) { localStorage.setItem('rc_nomes', JSON.stringify(o)); this.emit(); }
+  async writeNomes(o) { localStorage.setItem('rc_nomes', JSON.stringify(o)); this.emit(); },
+  gSub(col, field, val, cb) { return this.watch(() => { const all = this.read('rc_g_' + col, {}); cb(Object.entries(all).map(([id, d]) => ({ id, d })).filter(x => x.d && x.d[field] === val)); }); },
+  gRange(col, field, de, ate, cb) { return this.watch(() => { const all = col === 'fechamentos' ? this.read('rc_fech', {}) : this.read('rc_g_' + col, {}); cb(Object.entries(all).map(([id, d]) => ({ id, d })).filter(x => x.d && x.d[field] >= de && x.d[field] <= ate)); }); },
+  async gDel(col, id) { const all = this.read('rc_g_' + col, {}); delete all[id]; localStorage.setItem('rc_g_' + col, JSON.stringify(all)); this.emit(); },
+  gDoc(col, id, cb) { return this.watch(() => { const all = this.read('rc_g_' + col, {}); cb(all[id] || null); }); },
+  async gSet(col, id, body) { const all = this.read('rc_g_' + col, {}); all[id] = body; localStorage.setItem('rc_g_' + col, JSON.stringify(all)); this.emit(); }
 };
 window.addEventListener('storage', () => Local.emit());
 
@@ -635,7 +717,7 @@ const Back = {
   configurado() { return FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== 'COLE_AQUI' && FIREBASE_CONFIG.projectId; },
   async init() {
     if (!this.configurado()) {
-      S.mode = 'local'; S.logged = true; return startApp();
+      S.mode = 'local'; S.logged = true; S.email = 'teste-local'; return startApp();
     }
     S.mode = 'firebase';
     try {
@@ -652,7 +734,7 @@ const Back = {
       return;
     }
     this.fb.A.onAuthStateChanged(this.fb.auth, u => {
-      if (u) { S.logged = true; startApp(); }
+      if (u) { S.logged = true; S.email = (u.email || '').toLowerCase(); startApp(); }
       else { S.logged = false; stopApp(); renderLogin(); }
     });
   },
@@ -685,6 +767,28 @@ const Back = {
     if (S.mode === 'local') return Local.delFech(id);
     const F = this.fb.F; return F.deleteDoc(F.doc(this.fb.db, 'fechamentos', id));
   },
+  gSub(col, field, val, cb, err) {
+    if (S.mode === 'local') return Local.gSub(col, field, val, cb);
+    const F = this.fb.F; const q = F.query(F.collection(this.fb.db, col), F.where(field, '==', val));
+    return F.onSnapshot(q, s => cb(s.docs.map(x => ({ id: x.id, d: x.data() }))), err);
+  },
+  gRange(col, field, de, ate, cb, err) {
+    if (S.mode === 'local') return Local.gRange(col, field, de, ate, cb);
+    const F = this.fb.F; const q = F.query(F.collection(this.fb.db, col), F.where(field, '>=', de), F.where(field, '<=', ate));
+    return F.onSnapshot(q, s => cb(s.docs.map(x => ({ id: x.id, d: x.data() }))), err);
+  },
+  async gDel(col, id) {
+    if (S.mode === 'local') return Local.gDel(col, id);
+    const F = this.fb.F; return F.deleteDoc(F.doc(this.fb.db, col, id));
+  },
+  gDoc(col, id, cb, err) {
+    if (S.mode === 'local') return Local.gDoc(col, id, cb);
+    const F = this.fb.F; return F.onSnapshot(F.doc(this.fb.db, col, id), s => cb(s.exists() ? s.data() : null), err);
+  },
+  async gSet(col, id, body) {
+    if (S.mode === 'local') return Local.gSet(col, id, body);
+    const F = this.fb.F; return F.setDoc(F.doc(this.fb.db, col, id), body);
+  },
   subNomes(cb, err) {
     if (S.mode === 'local') return Local.subNomes(cb);
     const F = this.fb.F; return F.onSnapshot(F.doc(this.fb.db, 'config', 'caixas'), s => cb(s.exists() ? s.data() : {}), err);
@@ -698,8 +802,10 @@ const Back = {
 /* ---------- assinatura dos dados ---------- */
 let unsubs = [];
 let unsubDia = null;
+function isFin() { return S.mode === 'local' || EMAILS_FINANCEIRO.map(e => e.toLowerCase()).includes(S.email || ''); }
 function startApp() {
   document.body.classList.remove('logged-out');
+  document.body.classList.toggle('is-fin', isFin());
   stopApp();
   unsubs.push(Back.subNomes(d => { setCaixas(d && d.lista); S.nomes = normNomes(d); aplicarHoje(); onNomesChanged(); }, onSubError));
   subscribeHoje();
@@ -866,7 +972,7 @@ function parseRoute() {
   const h = (location.hash || '').replace('#', '');
   const m = h.match(/^caixa-(\d{1,2})$/);
   if (m && cxValido(Number(m[1]))) return { r: 'caixa', n: Number(m[1]) };
-  if (['troco', 'historico', 'admin', 'fechamento'].includes(h)) return { r: h };
+  if (['troco', 'historico', 'admin', 'fechamento', 'financeiro'].includes(h)) return { r: h };
   if (h === 'nomes') return { r: 'admin', nomes: true };
   return { r: 'inicio' };
 }
@@ -876,13 +982,15 @@ function render() {
   if (curCx && (p.r !== 'caixa' || p.n !== curCx)) flush(curCx);
   route = p.r; curCx = p.r === 'caixa' ? p.n : null;
   if (route !== 'historico' && route !== 'admin') closeRange();
-  if (route !== 'fechamento') closeFechMes();
+  if (route !== 'fechamento' && route !== 'financeiro') closeFechMes();
+  if (route !== 'financeiro') closeFin();
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === route || (route === 'caixa' && a.dataset.r === 'inicio')));
   const v = $('#view');
   if (route === 'caixa') renderCaixa(v, curCx);
   else if (route === 'troco') renderTrocoPage(v);
   else if (route === 'historico') renderHistorico(v);
   else if (route === 'fechamento') renderFechamento(v);
+  else if (route === 'financeiro') renderFinanceiro(v);
   else if (route === 'admin') { renderAdmin(v); if (p.nomes) setTimeout(() => { const c = $('#nomesCard'); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#nm1').focus({ preventScroll: true }); } }, 60); }
   else renderInicio(v);
 }
@@ -898,6 +1006,7 @@ function onRangeChanged() {
   else if (route === 'historico') renderHistLista();
 }
 function onNomesChanged() {
+  if (route === 'financeiro') { finOnData(); return; }
   if (route === 'fechamento') { renderFechamento($('#view')); return; }
   if (route === 'inicio') renderInicio($('#view'));
   else if (route === 'caixa') { const h = $('#cxNome'); if (h) h.textContent = cxName(curCx); }
@@ -1331,14 +1440,14 @@ function useFechMes(mes) {
   if (FM.mes === mes) return;
   closeFechMes();
   FM.mes = mes; FM.loaded = false; FM.docs = [];
-  FM.unsub = Back.subFech(mes, docs => { FM.docs = docs.map(x => normFech(x.id, x.d)).filter(Boolean); FM.loaded = true; if (route === 'fechamento') renderFechLista(); }, onSubError);
+  FM.unsub = Back.subFech(mes, docs => { FM.docs = docs.map(x => normFech(x.id, x.d)).filter(Boolean); FM.loaded = true; if (route === 'fechamento') renderFechLista(); else if (route === 'financeiro') finAtualizarDicas(); }, onSubError);
 }
 function closeFechMes() { if (FM.unsub) { try { FM.unsub(); } catch (e) { } } FM.unsub = null; FM.mes = null; FM.docs = []; FM.loaded = false; }
 function normFech(id, d) {
   if (!d || typeof d !== 'object') return null;
   const caixa = Number(d.caixa);
   if (!cxValido(caixa) || typeof d.dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.dia)) return null;
-  const f = { id, caixa, dia: d.dia, mes: d.dia.slice(0, 7), obs: typeof d.obs === 'string' ? d.obs.slice(0, 120) : '', updatedAt: Number(d.updatedAt) || null };
+  const f = { id, caixa, dia: d.dia, mes: d.dia.slice(0, 7), obs: typeof d.obs === 'string' ? d.obs.slice(0, 120) : '', quebraJust: typeof d.quebraJust === 'string' ? d.quebraJust.slice(0, 200) : '', updatedAt: Number(d.updatedAt) || null };
   FECH_KEYS.forEach(k => { const v = Number(d[k]); f[k] = Number.isFinite(v) && v >= 0 ? Math.min(MAX_CENTS, Math.round(v)) : 0; });
   f.deposito = calcDeposito(f);
   return f;
@@ -1414,12 +1523,12 @@ function renderFechLista() {
         <tbody>${dias.map(dia => {
           const f = map[dia];
           if (!f) return `<tr class="vazio${dia === hj ? ' hoje' : ''}" data-dia="${dia}"><td>${fmtDia(dia)} <small class="mut">${diaSemana(dia)}</small></td>${FECH_CAMPOS.map(() => '<td>–</td>').join('')}<td class="dep">–</td><td>–</td><td>–</td><td>–</td><td class="no-print"><span class="fe-act" title="Lançar">＋</span></td></tr>`;
-          return `<tr class="${dia === hj ? 'hoje' : ''}" data-dia="${dia}"><td>${fmtDia(dia)} <small class="mut">${diaSemana(dia)}</small>${f.obs ? `<span class="fe-obs">${esc(f.obs)}</span>` : ''}</td>${FECH_CAMPOS.map(c => `<td>${fmt0(f[c.k])}</td>`).join('')}<td class="dep ${f.deposito < 0 ? 'neg' : ''}">${brlSemSimbolo(f.deposito)}</td><td>${fmt0(f.moedas)}</td><td>${fmt0(f.despesas)}</td><td class="cx">${brlSemSimbolo(saldos[dia])}</td><td class="no-print"><span class="fe-act" title="Editar">✎</span></td></tr>`;
+          return `<tr class="${dia === hj ? 'hoje' : ''}" data-dia="${dia}"><td>${fmtDia(dia)} <small class="mut">${diaSemana(dia)}</small>${f.obs ? `<span class="fe-obs">${esc(f.obs)}</span>` : ''}</td>${FECH_CAMPOS.map(c => c.k === 'quebra' && f.quebra ? `<td class="neg" title="${esc(f.quebraJust)}">${brlSemSimbolo(f.quebra)}</td>` : `<td>${fmt0(f[c.k])}</td>`).join('')}<td class="dep ${f.deposito < 0 ? 'neg' : ''}">${brlSemSimbolo(f.deposito)}</td><td>${fmt0(f.moedas)}</td><td>${fmt0(f.despesas)}</td><td class="cx">${brlSemSimbolo(saldos[dia])}</td><td class="no-print"><span class="fe-act" title="Editar">✎</span></td></tr>`;
         }).join('')}</tbody>
         <tfoot><tr><td>Total</td>${FECH_CAMPOS.map(c => `<td>${c.k === 'troco' ? '' : brlSemSimbolo(t[c.k])}</td>`).join('')}<td class="${t.deposito < 0 ? 'neg' : ''}">${brlSemSimbolo(t.deposito)}</td><td>${brlSemSimbolo(t.moedas)}</td><td>${brlSemSimbolo(t.despesas)}</td><td>${ult ? brlSemSimbolo(saldos[ult]) : ''}</td><td class="no-print"></td></tr></tfoot>
       </table></div>
     </section>
-    <p class="sub no-print" style="margin-top:12px">Valor depósito = RI/TD/PJ − Troco − Cheque pré − Cheque próprio − Crédito bancário − ONR − PIX − Débito − Crédito. Caixa = Troco + moedas acumuladas no mês. Clique em um dia para lançar ou editar.</p>`;
+    <p class="sub no-print" style="margin-top:12px">Valor depósito = RI/TD/PJ − Troco − Cheque pré − Cheque próprio − Crédito bancário − ONR − PIX − Débito − Crédito − Quebra de caixa. Caixa = Troco + moedas acumuladas no mês. Clique em um dia para lançar ou editar.</p>`;
   box.querySelector('tbody').onclick = e => { const tr = e.target.closest('tr[data-dia]'); if (tr) abrirFech(n, tr.dataset.dia); };
 }
 function renderFechResumo(box) {
@@ -1466,10 +1575,11 @@ function abrirFech(n, dia) {
         ${FECH_CAMPOS.slice(2).map(c => campo(c, true)).join('')}
         <div class="fm-sep"></div>
         ${FECH_EXTRAS.map(c => campo(c, false)).join('')}
+        <div class="fm-obs fm-f" id="fmJustBox"><label for="fmJust">Justificativa da quebra de caixa <i>· obrigatória quando houver quebra</i></label><input id="fmJust" maxlength="200" placeholder="Ex.: troco dado a mais para cliente do protocolo 12.345" value="${esc(existente ? existente.quebraJust : '')}"></div>
         <div class="fm-obs fm-f"><label for="fmObs">Observação <i>· opcional</i></label><input id="fmObs" maxlength="120" value="${esc(existente ? existente.obs : '')}"></div>
       </div>
       <div class="fm-side">
-        <div class="fm-dep" id="fmDep"><small>Valor depósito</small><b class="num" id="fmDepV">R$ 0,00</b><p>RI/TD/PJ menos troco, cheques, crédito bancário, ONR, PIX, débito e crédito.</p></div>
+        <div class="fm-dep" id="fmDep"><small>Valor depósito</small><b class="num" id="fmDepV">R$ 0,00</b><p>RI/TD/PJ menos troco, cheques, crédito bancário, ONR, PIX, débito, crédito e quebra de caixa.</p></div>
         <div class="fm-mini num"><span>Caixa (saldo)</span><b id="fmCx">R$ 0,00</b></div>
         <div class="fm-mini num"><span>Total recebido</span><b id="fmRi">R$ 0,00</b></div>
       </div>
@@ -1487,6 +1597,7 @@ function abrirFech(n, dia) {
   const diaAtual = () => novoLivre ? ($('#fmDia').value || '') : dia;
   const recalc = () => {
     const { o } = lerValores(); const dep = calcDeposito(o);
+    const jb = $('#fmJustBox'); if (jb) jb.style.display = o.quebra > 0 ? '' : 'none';
     $('#fmDepV').textContent = brl(dep); $('#fmDep').classList.toggle('neg', dep < 0); $('#fmRi').textContent = brl(o.ri);
     const d = diaAtual() || hoje();
     const outros = FM.docs.filter(f => f.caixa === n && f.dia !== d && f.dia.slice(0, 7) === d.slice(0, 7));
@@ -1510,8 +1621,10 @@ function abrirFech(n, dia) {
     if (!ok) { toast('Há valores inválidos (em vermelho). Use apenas números, ex.: 1.588,86'); return; }
     const d = diaAtual();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { toast('Informe a data.'); return; }
+    const just = ($('#fmJust').value || '').trim().slice(0, 200);
+    if (o.quebra > 0 && just.length < 3) { toast('Explique a quebra de caixa no campo de justificativa.'); $('#fmJust').focus(); return; }
     if (novoLivre && FM.docs.some(f => f.caixa === n && f.dia === d) && !(await confirmar({ titulo: 'Já existe lançamento nesse dia', texto: `${cxName(n)} já tem fechamento em ${fmtDia(d, true)}. Substituir pelos valores novos?`, ok: 'Substituir', perigo: true }))) return;
-    const body = { caixa: n, dia: d, mes: d.slice(0, 7), obs: ($('#fmObs').value || '').trim().slice(0, 120), updatedAt: Date.now() };
+    const body = { caixa: n, dia: d, mes: d.slice(0, 7), obs: ($('#fmObs').value || '').trim().slice(0, 120), quebraJust: o.quebra > 0 ? just : '', updatedAt: Date.now() };
     FECH_KEYS.forEach(k => body[k] = o[k]);
     const btn = $('#fmSave'); btn.disabled = true; btn.textContent = 'Salvando…';
     try {
@@ -1586,32 +1699,485 @@ async function importarPlanilha(file) {
   };
 }
 
+/* ============================================================
+   FINANCEIRO (somente e-mails de EMAILS_FINANCEIRO — protegido também pelas regras do Firestore)
+   fin_dias/{dia}            totais do relatório da Ocian do dia
+   fin_conf/{dia}_{pessoa}   conferência de cada atendente no dia
+   fin_config/pessoas        pessoas extras na conferência (ex.: Nayara – Certidão)
+   ============================================================ */
+const FIN_OCIAN = [
+  { k: 'dinheiro', l: 'Dinheiro' }, { k: 'moedas', l: 'Moedas' }, { k: 'creditoBancario', l: 'Crédito bancário' }, { k: 'onr', l: 'ONR' },
+  { k: 'credito', l: 'Cartão de crédito' }, { k: 'debito', l: 'Cartão de débito' }, { k: 'pix', l: 'PIX' }, { k: 'pex', l: 'PEX' }
+];
+const FIN_DIA_KEYS = FIN_OCIAN.map(c => c.k).concat(['posHorario', 'despesas', 'chequeProprio', 'quebra']);
+// Valor do depósito do dia = Dinheiro − Cheque próprio − Quebra de caixa
+function finDeposito(d) { return (d.dinheiro | 0) - (d.chequeProprio | 0) - (d.quebra | 0); }
+const FIN_CONF_KEYS = ['recebido', 'envelope', 'moedasEntregues'];
+const FIN = { mes: null, dia: null, aba: 'dia', dias: [], conf: [], extras: null, unsubs: [], loadedD: false, loadedC: false, dirty: false };
+function closeFin() { closeErros(); FIN.unsubs.forEach(u => { try { u(); } catch (e) { } }); FIN.unsubs = []; FIN.mes = null; FIN.loadedD = FIN.loadedC = false; }
+function useFinMes(mes) {
+  if (FIN.mes === mes) return;
+  closeFin(); FIN.mes = mes;
+  FIN.unsubs.push(Back.gRange('fin_dias', 'dia', addDias(mes + '-01', -20), mes + '-31', docs => { FIN.dias = docs.map(x => normFinDia(x.id, x.d)).filter(Boolean); FIN.loadedD = true; finOnData(); }, onSubError));
+  FIN.unsubs.push(Back.gSub('fin_conf', 'mes', mes, docs => { FIN.conf = docs.map(x => normFinConf(x.id, x.d)).filter(Boolean); FIN.loadedC = true; finOnData(); }, onSubError));
+  FIN.unsubs.push(Back.gDoc('fin_config', 'pessoas', d => { FIN.extras = d && Array.isArray(d.extras) ? d.extras.filter(x => x && typeof x.id === 'string' && typeof x.nome === 'string').map(x => ({ id: x.id.slice(0, 12), nome: x.nome.slice(0, 40) })) : [{ id: 'x1', nome: 'Nayara (Certidão)' }]; finOnData(); }, onSubError));
+}
+function numOk(v) { const n = Number(v); return Number.isFinite(n) ? Math.round(n) : 0; }
+function normFinDia(id, d) {
+  if (!d || typeof d.dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.dia)) return null;
+  const o = { id, dia: d.dia, obs: typeof d.obs === 'string' ? d.obs.slice(0, 300) : '', quebraJust: typeof d.quebraJust === 'string' ? d.quebraJust.slice(0, 200) : '' };
+  FIN_DIA_KEYS.forEach(k => o[k] = Math.max(0, numOk(d[k])));
+  o.pe = o.credito + o.debito + o.pix + o.pex; o.deposito = finDeposito(o); return o;
+}
+function normFinConf(id, d) {
+  if (!d || typeof d.dia !== 'string' || typeof d.pessoa !== 'string') return null;
+  const o = { id, dia: d.dia, pessoa: d.pessoa, obs: typeof d.obs === 'string' ? d.obs.slice(0, 200) : '', okCb: !!d.okCb, okCartao: !!d.okCartao, okPix: !!d.okPix };
+  FIN_CONF_KEYS.forEach(k => o[k] = Math.max(0, numOk(d[k])));
+  o.temEnvelope = d.envelope != null && d.envelope !== ''; return o;
+}
+function finPessoas() {
+  return CX.map(n => ({ id: 'c' + n, nome: cxName(n), caixa: n })).concat((FIN.extras || []).map(x => ({ id: x.id, nome: x.nome, caixa: null })));
+}
+function ultimoDiaUtil(mes) { const d = diasUteis(mes); return d[d.length - 1]; }
+function finDiasMes() { return FIN.dias.filter(d => d.dia.slice(0, 7) === FIN.dia.slice(0, 7)); }
+function finOnData() { if (route !== 'financeiro') return; if (FIN.aba === 'erros') { errLista(); return; } if (FIN.dirty) { finAtualizarDicas(); return; } finRender(); }
+
+function renderFinanceiro(v) {
+  if (!isFin()) { v.innerHTML = '<div class="card empty" style="margin-top:30px"><b>Acesso restrito.</b><br>A área financeira só abre com o login do financeiro.</div>'; return; }
+  if (!FIN.dia) FIN.dia = hoje();
+  v.innerHTML = `<h1 class="page">Financeiro</h1><p class="sub">Fechamento geral do dia (relatório da Ocian) e conferência do caixa e do malote de cada atendente.</p>
+    <div class="fe-tools">
+      <div class="fi-tabs" id="fiTabs"><button data-a="dia">Fechamento do dia</button><button data-a="mes">Mês</button><button data-a="erros">Erros de caixa</button></div>
+      <div class="f" id="fiDiaBox"><label for="fiDia">Dia</label><div style="display:flex;gap:6px"><button class="bt" id="fiPrev" aria-label="Dia anterior">‹</button><input type="date" id="fiDia"><button class="bt" id="fiNext" aria-label="Próximo dia">›</button><button class="bt" id="fiHoje">Hoje</button></div></div>
+      <div class="f" id="fiMesBox"><label for="fiMes">Mês</label><input type="month" id="fiMes"></div>
+      <div class="sp"></div>
+      <button class="bt" id="fiXls">⬇ Exportar Excel</button>
+    </div>
+    <div id="fiBody"></div>`;
+  $$('#fiTabs button').forEach(b => b.onclick = async () => { if (FIN.dirty && !(await confirmar({ titulo: 'Sair sem salvar?', texto: 'Há valores digitados que ainda não foram salvos.', ok: 'Sair sem salvar', perigo: true }))) return; FIN.dirty = false; FIN.aba = b.dataset.a; finRender(); });
+  const irDia = async d => { if (!d) return; if (FIN.dirty && !(await confirmar({ titulo: 'Trocar de dia sem salvar?', texto: 'Há valores digitados que ainda não foram salvos.', ok: 'Trocar sem salvar', perigo: true }))) { $('#fiDia').value = FIN.dia; return; } FIN.dirty = false; FIN.dia = d; useFinMes(d.slice(0, 7)); useFechMes(d.slice(0, 7)); finRender(); };
+  $('#fiDia').onchange = e => irDia(e.target.value);
+  $('#fiPrev').onclick = () => irDia(addDias(FIN.dia, -1));
+  $('#fiNext').onclick = () => irDia(addDias(FIN.dia, 1));
+  $('#fiHoje').onclick = () => irDia(hoje());
+  $('#fiMes').onchange = e => { if (e.target.value) { FIN.dia = e.target.value + '-01'; useFinMes(e.target.value); useFechMes(e.target.value); finRender(); } };
+  $('#fiXls').onclick = finExportar;
+  useFinMes(FIN.dia.slice(0, 7)); useFechMes(FIN.dia.slice(0, 7));
+  finRender();
+}
+function finRender() {
+  const box = $('#fiBody'); if (!box) return;
+  $$('#fiTabs button').forEach(b => b.classList.toggle('on', b.dataset.a === FIN.aba));
+  $('#fiDiaBox').style.display = FIN.aba === 'dia' ? '' : 'none';
+  $('#fiMesBox').style.display = FIN.aba === 'mes' ? '' : 'none';
+  $('#fiXls').style.display = FIN.aba === 'erros' ? 'none' : '';
+  $('#fiDia').value = FIN.dia; $('#fiMes').value = FIN.dia.slice(0, 7);
+  if (!FIN.loadedD || !FIN.loadedC || !FIN.extras) { box.innerHTML = '<div class="card empty">Carregando…</div>'; return; }
+  if (FIN.aba === 'erros') return errRender(box);
+  if (FIN.aba === 'mes') return finRenderMes(box);
+  finRenderDia(box);
+}
+const mInput = (id, val, sm) => `<div class="mi ${sm ? 'sm' : ''}"><span>R$</span><input id="${id}" class="num fin-in" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${val ? brlSemSimbolo(val) : ''}"></div>`;
+function finDeclarado(p, dia) {
+  if (!p.caixa) return null;
+  return FM.docs.find(f => f.caixa === p.caixa && f.dia === dia) || null;
+}
+function finRenderDia(box) {
+  const dia = FIN.dia; const mes = dia.slice(0, 7);
+  const D = FIN.dias.find(x => x.dia === dia) || null;
+  const ult = ultimoDiaUtil(mes) === dia;
+  const pessoas = finPessoas();
+  box.innerHTML = `
+    <section class="card" style="margin-bottom:18px">
+      <div class="card-h"><h2 class="fi-step"><i>1</i>Totais do relatório de caixa da Ocian</h2><span class="tag" style="text-transform:capitalize">${esc(fmtDia(dia, true))}${D ? ' · salvo' : ''}</span></div>
+      <div class="fi-a">
+        <div class="fi-grid">
+          ${FIN_OCIAN.map(c => `<div class="fi-f"><label for="fd_${c.k}">${c.l}</label>${mInput('fd_' + c.k, D ? D[c.k] : 0)}</div>`).join('')}
+          <div class="fi-f"><label for="fd_posHorario">Recebido pós-horário <span class="mut" style="font-weight:500">(Parcela Express)</span></label>${mInput('fd_posHorario', D ? D.posHorario : 0)}</div>
+          <div class="fi-f"><label for="fd_despesas">Despesas</label>${mInput('fd_despesas', D ? D.despesas : 0)}</div>
+          <div class="fi-f"><label for="fd_chequeProprio">Cheque próprio <span class="mut" style="font-weight:500">(não vai ao banco)</span></label>${mInput('fd_chequeProprio', D ? D.chequeProprio : 0)}</div>
+          <div class="fi-f"><label for="fd_quebra">Quebra de caixa <span class="mut" style="font-weight:500">(falta)</span></label>${mInput('fd_quebra', D ? D.quebra : 0)}<span class="hint mut" id="fdQHint" style="font-size:11.5px"></span></div>
+          <div class="fi-f" style="grid-column:span 2" id="fdJustBox"><label for="fd_quebraJust">Justificativa da quebra</label><input id="fd_quebraJust" class="tx fin-tx" maxlength="200" value="${esc(D ? D.quebraJust : '')}" style="width:100%;height:46px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;font-size:15px"></div>
+          <div class="fi-f" style="grid-column:span 2"><label for="fd_obs">Comentário</label><input id="fd_obs" class="tx fin-tx" maxlength="300" value="${esc(D ? D.obs : '')}" style="width:100%;height:46px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;font-size:15px"></div>
+        </div>
+        <div class="fi-side num">
+          <div class="fi-box"><small>Valor recebido Parcela Express</small><b id="fsPe">R$ 0,00</b><small style="text-transform:none;letter-spacing:0;font-weight:500;margin-top:4px">crédito + débito + PIX + PEX</small></div>
+          <div class="fi-box dark"><small>Valor repassado</small><b id="fsRep">R$ 0,00</b><small id="fsRepTx" style="text-transform:none;letter-spacing:0;font-weight:500;margin-top:4px"></small></div>
+          <div class="fi-box dark"><small>Valor do depósito do dia</small><b id="fsDep">R$ 0,00</b><small style="text-transform:none;letter-spacing:0;font-weight:500;margin-top:4px">dinheiro − cheque próprio − quebra de caixa</small></div>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2 class="fi-step"><i>2</i>Conferência do caixa e do malote de cada atendente</h2>${ult ? '<span class="ultimo">Último dia útil do mês: lance as moedas entregues</span>' : '<span class="tag">Moedas do dia = dinheiro recebido − envelope</span>'}</div>
+      <div class="fe-wrap"><table class="ct num">
+        <thead><tr><th>Atendente</th><th>Dinheiro recebido</th><th>Valor no envelope</th><th>Moedas do dia</th>${ult ? '<th>Moedas entregues</th>' : ''}<th>Comprovantes conferidos</th><th>Situação</th></tr></thead>
+        <tbody>${pessoas.map(p => {
+          const C = FIN.conf.find(x => x.dia === dia && x.pessoa === p.id) || null;
+          const dec = finDeclarado(p, dia);
+          const rec = C ? C.recebido : (dec ? Math.max(0, dec.deposito) : 0);
+          return `<tr data-p="${p.id}">
+            <td class="nm">${esc(p.nome)}<small>${p.caixa ? (S.nomes[p.caixa] ? 'Caixa ' + pad(p.caixa) : '&nbsp;') : 'Conferência'}</small></td>
+            <td>${mInput('fr_' + p.id, rec, true)}<span class="hint" data-hr="${p.id}"></span></td>
+            <td>${mInput('fe_' + p.id, C && C.temEnvelope ? C.envelope : 0, true)}<span class="hint" data-he="${p.id}"></span></td>
+            <td class="md" data-md="${p.id}">–</td>
+            ${ult ? `<td>${mInput('fm_' + p.id, C ? C.moedasEntregues : 0, true)}<span class="hint">acumulado: <b data-acc="${p.id}">–</b></span></td>` : ''}
+            <td><label class="ck"><input type="checkbox" data-ok="okCb" ${C && C.okCb ? 'checked' : ''}>Créd. bancário <em data-dc="${p.id}-cb"></em></label>
+                <label class="ck"><input type="checkbox" data-ok="okCartao" ${C && C.okCartao ? 'checked' : ''}>Cartões <em data-dc="${p.id}-ca"></em></label>
+                <label class="ck"><input type="checkbox" data-ok="okPix" ${C && C.okPix ? 'checked' : ''}>PIX / PEX <em data-dc="${p.id}-px"></em></label></td>
+            <td><div data-st="${p.id}">–</div><button class="link-btn no-print" style="margin-top:6px" data-erro="${p.id}">+ registrar erro</button></td>
+          </tr>`;
+        }).join('')}</tbody>
+        <tfoot><tr><td>Total</td><td id="ftRec">–</td><td id="ftEnv">–</td><td id="ftMd">–</td>${ult ? '<td id="ftEnt">–</td>' : ''}<td colspan="2" id="ftChk"></td></tr></tfoot>
+      </table></div>
+    </section>
+    <div class="fi-bar"><span id="fiDirty" class="fi-dirty"></span><span class="sp"></span><button class="btn pri" id="fiSave">Salvar o dia</button></div>`;
+  $$('.fin-in', box).forEach(i => {
+    i.addEventListener('input', () => { FIN.dirty = true; finCalc(); });
+    i.addEventListener('focus', () => setTimeout(() => { if (document.activeElement === i) i.select(); }, 0));
+    i.addEventListener('blur', () => { const c = parseMoney(i.value); if (c !== null) i.value = c ? brlSemSimbolo(c) : ''; finCalc(); });
+    i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const all = $$('.fin-in', box); const k = all.indexOf(i); if (all[k + 1]) all[k + 1].focus(); } });
+  });
+  $$('.fin-tx, input[type=checkbox]', box).forEach(i => i.addEventListener(i.type === 'checkbox' ? 'change' : 'input', () => { FIN.dirty = true; finCalc(); }));
+  box.querySelector('tbody').addEventListener('click', e => {
+    const be = e.target.closest('[data-erro]'); if (be) { errAbrir(null, { pessoa: be.dataset.erro, dia: FIN.dia }); return; }
+    const b = e.target.closest('[data-usar]'); if (!b) return;
+    const [campo, pid, v] = b.dataset.usar.split('|'); const i = $('#' + campo + '_' + pid);
+    if (i) { i.value = brlSemSimbolo(Number(v)); FIN.dirty = true; finCalc(); }
+  });
+  $('#fiSave').onclick = finSalvarDia;
+  finAtualizarDicas(); finCalc();
+}
+function lerMoney(id) { const i = $('#' + id); if (!i) return 0; const c = parseMoney(i.value); i.parentElement.classList.toggle('bad', c === null); return c || 0; }
+function finAtualizarDicas() {
+  if (FIN.aba !== 'dia' || !$('#fiBody table.ct')) return;
+  finPessoas().forEach(p => {
+    const dec = finDeclarado(p, FIN.dia);
+    const hr = document.querySelector(`[data-hr="${p.id}"]`), he = document.querySelector(`[data-he="${p.id}"]`);
+    if (hr) hr.innerHTML = dec ? `fechamento: ${brlSemSimbolo(dec.deposito)} <button data-usar="fr|${p.id}|${dec.deposito}">usar</button>` : (p.caixa ? 'sem fechamento da atendente' : '');
+    const envDec = dec ? Math.max(0, dec.deposito - dec.moedas) : null;
+    if (he) he.innerHTML = dec ? `declarado: ${brlSemSimbolo(envDec)} <button data-usar="fe|${p.id}|${envDec}">usar</button>` : '';
+    const set = (k, v) => { const e = document.querySelector(`[data-dc="${p.id}-${k}"]`); if (e) e.textContent = v ? brlSemSimbolo(v) : ''; };
+    set('cb', dec ? dec.creditoBancario : 0); set('ca', dec ? dec.credito + dec.debito : 0); set('px', dec ? dec.pix : 0);
+  });
+  finCalc();
+}
+function finCalc() {
+  if (!$('#fd_dinheiro')) return;
+  const dia = FIN.dia; const o = {}; FIN_DIA_KEYS.forEach(k => o[k] = lerMoney('fd_' + k));
+  const lista = FIN.dias.filter(x => x.dia !== dia).concat([Object.assign({ dia }, o)]);
+  const R = calcRepasses(lista)[dia];
+  const antD = FIN.dias.filter(x => x.dia < dia).sort((a, b) => a.dia < b.dia ? 1 : -1)[0];
+  $('#fsPe').textContent = brl(R.pe); $('#fsRep').textContent = brl(R.rep);
+  $('#fsRepTx').textContent = `recebido ${brlSemSimbolo(R.pe)}` + (R.pos ? ` + pós-horário de hoje ${brlSemSimbolo(R.pos)}` : '') + (R.posAnt ? ` − pós-horário de ${fmtDia(antD.dia)} ${brlSemSimbolo(R.posAnt)}` : '');
+  $('#fsDep').textContent = brl(finDeposito(o));
+  const jb = $('#fdJustBox'); if (jb) jb.style.display = o.quebra > 0 ? '' : 'none';
+  const qAt = finPessoas().reduce((a, p) => { const f = finDeclarado(p, dia); return a + (f ? f.quebra : 0); }, 0);
+  const qh = $('#fdQHint'); if (qh) qh.textContent = qAt ? 'quebras lançadas pelas atendentes: ' + brlSemSimbolo(qAt) : '';
+  const ult = ultimoDiaUtil(dia.slice(0, 7)) === dia;
+  let tr = 0, te = 0, tm = 0, tent = 0, pend = 0;
+  finPessoas().forEach(p => {
+    const rec = lerMoney('fr_' + p.id), envInp = $('#fe_' + p.id), env = lerMoney('fe_' + p.id);
+    const temEnv = envInp && envInp.value.trim() !== '';
+    const md = temEnv ? rec - env : null;
+    const mdEl = document.querySelector(`[data-md="${p.id}"]`);
+    if (mdEl) { mdEl.textContent = md == null ? '–' : (md < 0 ? 'sobra ' + brlSemSimbolo(-md) : brlSemSimbolo(md)); mdEl.classList.toggle('neg', md != null && md < 0); }
+    tr += rec; if (temEnv) { te += env; tm += md; }
+    if (ult) { const ent = lerMoney('fm_' + p.id); tent += ent; const acc = FIN.conf.filter(c => c.pessoa === p.id && c.dia !== dia && c.temEnvelope).reduce((a, c) => a + c.recebido - c.envelope, 0) + (md || 0); const ae = document.querySelector(`[data-acc="${p.id}"]`); if (ae) ae.textContent = brlSemSimbolo(acc); }
+    const tr_ = document.querySelector(`tr[data-p="${p.id}"]`);
+    const oks = tr_ ? $$('input[type=checkbox]', tr_).filter(c => c.checked).length : 0;
+    const st = document.querySelector(`[data-st="${p.id}"]`);
+    if (st) { if (!rec && !temEnv) st.innerHTML = '<span class="mut">sem movimento</span>'; else if (!temEnv) { st.innerHTML = '<span class="st-dif">falta o envelope</span>'; pend++; } else if (md < 0 || md > 1000) { st.innerHTML = '<span class="st-dif">conferir valores</span>'; pend++; } else if (oks < 3) { st.innerHTML = `<span class="mut">${oks}/3 comprovantes</span>`; pend++; } else st.innerHTML = '<span class="st-ok">✓ conferido</span>'; }
+  });
+  $('#ftRec').textContent = brlSemSimbolo(tr); $('#ftEnv').textContent = brlSemSimbolo(te); $('#ftMd').textContent = brlSemSimbolo(tm);
+  if (ult && $('#ftEnt')) $('#ftEnt').textContent = brlSemSimbolo(tent);
+  const difOc = tr - o.dinheiro;
+  $('#ftChk').innerHTML = !o.dinheiro && !tr ? '' : (difOc === 0 ? '<span class="st-ok">✓ Soma das atendentes = dinheiro da Ocian</span>' : `<span class="st-dif">Soma das atendentes ${difOc > 0 ? 'passa' : 'fica abaixo'} ${brl(Math.abs(difOc))} do dinheiro da Ocian</span>`) + (pend ? ` · <span class="mut">${pend} pendente(s)</span>` : '');
+  const dz = $('#fiDirty'); if (dz) dz.textContent = FIN.dirty ? '● Há alterações não salvas' : '';
+}
+async function finSalvarDia() {
+  const bad = $$('#fiBody .mi.bad'); if (bad.length) { toast('Há valores inválidos (em vermelho).'); return; }
+  const dia = FIN.dia, mes = dia.slice(0, 7), btn = $('#fiSave'); btn.disabled = true; btn.textContent = 'Salvando…';
+  // lê tudo da tela ANTES de gravar (a tela pode ser redesenhada durante a gravação)
+  const d = { dia, mes, obs: ($('#fd_obs').value || '').trim().slice(0, 300), quebraJust: ($('#fd_quebraJust').value || '').trim().slice(0, 200), updatedAt: Date.now() };
+  FIN_DIA_KEYS.forEach(k => d[k] = lerMoney('fd_' + k));
+  if (d.quebra > 0 && d.quebraJust.length < 3) { toast('Explique a quebra de caixa no campo de justificativa.'); btn.disabled = false; btn.textContent = 'Salvar o dia'; $('#fd_quebraJust').focus(); return; }
+  if (!d.quebra) d.quebraJust = '';
+  const ult = ultimoDiaUtil(mes) === dia;
+  const confs = [];
+  for (const p of finPessoas()) {
+    const envIn = $('#fe_' + p.id); const temEnv = envIn && envIn.value.trim() !== '';
+    const tr_ = document.querySelector(`tr[data-p="${p.id}"]`);
+    const ck = k => !!(tr_ && tr_.querySelector(`[data-ok="${k}"]`).checked);
+    const c = { dia, mes, pessoa: p.id, recebido: lerMoney('fr_' + p.id), envelope: temEnv ? lerMoney('fe_' + p.id) : null, moedasEntregues: ult ? lerMoney('fm_' + p.id) : ((FIN.conf.find(x => x.dia === dia && x.pessoa === p.id) || {}).moedasEntregues || 0), okCb: ck('okCb'), okCartao: ck('okCartao'), okPix: ck('okPix'), updatedAt: Date.now() };
+    const ja = FIN.conf.find(x => x.dia === dia && x.pessoa === p.id);
+    if (!ja && !c.recebido && !temEnv && !c.okCb && !c.okCartao && !c.okPix) continue; // nada a gravar
+    confs.push(c);
+  }
+  try {
+    await Back.gSet('fin_dias', dia, d);
+    for (const c of confs) await Back.gSet('fin_conf', dia + '_' + c.pessoa, c);
+    FIN.dirty = false; toast('Fechamento do dia salvo.'); finRender();
+  } catch (e) { onWriteError(e); btn.disabled = false; btn.textContent = 'Salvar o dia'; }
+}
+function finMoedasMes() {
+  return finPessoas().map(p => {
+    const cs = FIN.conf.filter(c => c.pessoa === p.id);
+    const acc = cs.filter(c => c.temEnvelope).reduce((a, c) => a + c.recebido - c.envelope, 0);
+    const ent = cs.reduce((a, c) => a + c.moedasEntregues, 0);
+    return { p, acc, ent, saldo: acc - ent, dias: cs.filter(c => c.temEnvelope).length };
+  });
+}
+function finRenderMes(box) {
+  const mes = FIN.dia.slice(0, 7);
+  const DM = finDiasMes(); const RP = calcRepasses(FIN.dias);
+  DM.forEach(d => d.repassado = RP[d.dia].rep);
+  const dias = Array.from(new Set(diasUteis(mes).concat(DM.map(d => d.dia)))).sort();
+  const map = {}; DM.forEach(d => map[d.dia] = d);
+  const T = {}; FIN_DIA_KEYS.concat(['pe', 'repassado']).forEach(k => T[k] = DM.reduce((a, d) => a + d[k], 0));
+  const mo = finMoedasMes();
+  box.innerHTML = `
+    <div class="kpis">
+      <div class="card kpi main"><small>Dinheiro no mês</small><b class="num">${brl(T.dinheiro)}</b><span>${nomeMes(mes)} · ${DM.length} dia(s)</span></div>
+      <div class="card kpi"><small>Recebido Parcela Express</small><b class="num">${brl(T.pe)}</b><span>cartões + PIX + PEX</span></div>
+      <div class="card kpi"><small>Valor repassado</small><b class="num">${brl(T.repassado)}</b><span>pós-horário no mês ${brl(T.posHorario)}</span></div>
+      <div class="card kpi"><small>Crédito bancário</small><b class="num">${brl(T.creditoBancario)}</b><span>ONR ${brl(T.onr)}</span></div>
+    </div>
+    <section class="card" style="margin-bottom:18px">
+      <div class="card-h"><h2>Fechamento geral — ${nomeMes(mes)}</h2><span class="tag">Clique em um dia para abrir</span></div>
+      <div class="fe-wrap"><table class="fe num">
+        <thead><tr><th>Data</th>${FIN_OCIAN.map(c => `<th>${c.l}</th>`).join('')}<th>Recebido P. Express</th><th>Pós-horário</th><th class="dep">Valor repassado</th><th>Cheque próprio</th><th>Quebra</th><th class="dep">Depósito</th><th>Despesas</th><th style="text-align:left">Comentário</th></tr></thead>
+        <tbody>${dias.map(dia => { const d = map[dia]; if (!d) return `<tr class="vazio" data-dia="${dia}"><td>${fmtDia(dia)} <small class="mut">${diaSemana(dia)}</small></td>${FIN_OCIAN.map(() => '<td>–</td>').join('')}<td>–</td><td>–</td><td class="dep">–</td><td>–</td><td>–</td><td class="dep">–</td><td>–</td><td></td></tr>`;
+          return `<tr data-dia="${dia}"><td>${fmtDia(dia)} <small class="mut">${diaSemana(dia)}</small></td>${FIN_OCIAN.map(c => `<td>${fmt0(d[c.k])}</td>`).join('')}<td>${brlSemSimbolo(d.pe)}</td><td>${fmt0(d.posHorario)}</td><td class="dep">${brlSemSimbolo(d.repassado)}</td><td>${fmt0(d.chequeProprio)}</td><td class="${d.quebra ? 'neg' : ''}" title="${esc(d.quebraJust)}">${fmt0(d.quebra)}</td><td class="dep">${brlSemSimbolo(d.deposito)}</td><td>${fmt0(d.despesas)}</td><td style="text-align:left;white-space:normal;min-width:160px">${esc(d.obs)}${d.quebraJust ? `<br><small class="mut">Quebra: ${esc(d.quebraJust)}</small>` : ''}</td></tr>`; }).join('')}</tbody>
+        <tfoot><tr><td>Total</td>${FIN_OCIAN.map(c => `<td>${brlSemSimbolo(T[c.k])}</td>`).join('')}<td>${brlSemSimbolo(T.pe)}</td><td>${brlSemSimbolo(T.posHorario)}</td><td>${brlSemSimbolo(T.repassado)}</td><td>${brlSemSimbolo(T.chequeProprio)}</td><td>${brlSemSimbolo(T.quebra)}</td><td>${brlSemSimbolo(T.dinheiro - T.chequeProprio - T.quebra)}</td><td>${brlSemSimbolo(T.despesas)}</td><td></td></tr></tfoot>
+      </table></div>
+    </section>
+    <div class="adm-grid">
+      <section class="card">
+        <div class="card-h"><h2>Moedas por atendente — ${nomeMes(mes)}</h2><span class="tag">entregues no último dia útil (${fmtDia(ultimoDiaUtil(mes))})</span></div>
+        <div class="fe-wrap"><table class="t num"><thead><tr><th>Atendente</th><th class="r">Dias</th><th class="r">Acumulado</th><th class="r">Entregue</th><th class="r">Saldo</th></tr></thead>
+        <tbody>${mo.map(m => `<tr><td><b>${esc(m.p.nome)}</b></td><td class="r">${m.dias}</td><td class="r">${brlSemSimbolo(m.acc)}</td><td class="r">${brlSemSimbolo(m.ent)}</td><td class="r ${m.saldo && m.ent ? 'st-dif' : ''}">${brlSemSimbolo(m.saldo)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>Total</td><td></td><td class="r">${brlSemSimbolo(mo.reduce((a, m) => a + m.acc, 0))}</td><td class="r">${brlSemSimbolo(mo.reduce((a, m) => a + m.ent, 0))}</td><td class="r">${brlSemSimbolo(mo.reduce((a, m) => a + m.saldo, 0))}</td></tr></tfoot></table></div>
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>Pessoas na conferência</h2><span class="tag">além dos caixas</span></div>
+        <div class="card-b" id="fiExtras"></div>
+      </section>
+    </div>`;
+  box.querySelector('table.fe tbody').onclick = e => { const tr = e.target.closest('tr[data-dia]'); if (tr) { FIN.dia = tr.dataset.dia; FIN.aba = 'dia'; finRender(); window.scrollTo(0, 0); } };
+  finRenderExtras();
+}
+function finRenderExtras() {
+  const b = $('#fiExtras'); if (!b) return;
+  const ex = FIN.extras.slice();
+  b.innerHTML = `<p class="sub" style="margin:0 0 12px">Os caixas entram sozinhos. Aqui ficam outras pessoas conferidas, como a Nayara (Certidão).</p>
+    ${ex.map((x, i) => `<div style="display:flex;gap:8px;margin-bottom:8px"><input data-ex="${i}" maxlength="40" value="${esc(x.nome)}" style="flex:1;height:44px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;font-size:15px"><button class="bt" data-exrm="${i}" style="color:var(--danger)">Remover</button></div>`).join('')}
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="bt" id="exAdd">+ Adicionar pessoa</button><span class="sp" style="flex:1"></span><button class="bt pri" id="exSave">Salvar</button></div>`;
+  $$('[data-ex]', b).forEach(i => i.oninput = () => { ex[Number(i.dataset.ex)].nome = i.value; });
+  $$('[data-exrm]', b).forEach(x => x.onclick = () => { ex.splice(Number(x.dataset.exrm), 1); FIN.extras = ex; finRenderExtras(); });
+  $('#exAdd').onclick = () => { let k = 1; while (ex.some(x => x.id === 'x' + k)) k++; ex.push({ id: 'x' + k, nome: '' }); FIN.extras = ex; finRenderExtras(); const i = $$('[data-ex]', b).pop(); if (i) i.focus(); };
+  $('#exSave').onclick = async () => { const lista = ex.filter(x => x.nome.trim()).map(x => ({ id: x.id, nome: x.nome.trim().slice(0, 40) })); try { await Back.gSet('fin_config', 'pessoas', { extras: lista, updatedAt: Date.now() }); toast('Pessoas da conferência salvas.'); } catch (e) { onWriteError(e); } };
+}
+async function finExportar() {
+  let XLSX; try { XLSX = await carregarXLSX(); } catch (e) { toast('Não foi possível carregar o exportador.'); return; }
+  const mes = FIN.dia.slice(0, 7); const [y, m] = mes.split('-').map(Number);
+  const money = '"R$" #,##0.00;[Red]-"R$" #,##0.00';
+  const head = ['DATA'].concat(FIN_OCIAN.map(c => c.l.toUpperCase()), ['VALOR RECEBIDO PARCELA EXPRESS', 'RECEBIDO PÓS-HORÁRIO', 'VALOR REPASSADO', 'CHEQUE PRÓPRIO', 'QUEBRA DE CAIXA', 'VALOR DEPÓSITO', 'DESPESAS', 'COMENTÁRIO', 'JUSTIFICATIVA DA QUEBRA']);
+  const lista = finDiasMes().sort((a, b) => a.dia < b.dia ? -1 : 1);
+  const RP = calcRepasses(FIN.dias);
+  const aoa = [['FECHAMENTO GERAL DE CAIXA — ' + nomeMes(mes).toUpperCase()], [], head];
+  lista.forEach(d => { const [yy, mm, dd] = d.dia.split('-').map(Number); aoa.push([(Date.UTC(yy, mm - 1, dd) - Date.UTC(1899, 11, 30)) / 86400000].concat(FIN_OCIAN.map(c => d[c.k] / 100), [null, d.posHorario / 100, null, d.chequeProprio / 100, d.quebra / 100, null, d.despesas / 100, d.obs || '', d.quebraJust || ''])); });
+  const ws = XLSX.utils.aoa_to_sheet(aoa); const R0 = 4, R1 = 3 + lista.length;
+  for (let r = R0; r <= R1; r++) { ws['A' + r].z = 'dd/mm/yyyy'; 'BCDEFGHIKMNP'.split('').forEach(c => { if (ws[c + r]) ws[c + r].z = money; }); ws['J' + r] = { t: 'n', f: `F${r}+G${r}+H${r}+I${r}`, z: money }; ws['L' + r] = { t: 'n', f: r === R0 ? `J${r}+K${r}-${(lista.length ? RP[lista[0].dia].posAnt : 0) / 100}` : `J${r}+K${r}-K${r - 1}`, z: money }; ws['O' + r] = { t: 'n', f: `B${r}-M${r}-N${r}`, z: money }; }
+  if (lista.length) { const T = R1 + 1; ws['A' + T] = { t: 's', v: 'TOTAL' }; 'BCDEFGHIJKLMNOP'.split('').forEach(c => ws[c + T] = { t: 'n', f: `SUM(${c}${R0}:${c}${R1})`, z: money }); ws['!ref'] = 'A1:R' + T; }
+  ws['!cols'] = [12, 13, 11, 15, 11, 15, 15, 12, 12, 20, 16, 13, 14, 14, 15, 12, 40, 40].map(w => ({ wch: w }));
+  const mo = finMoedasMes();
+  const ws2 = XLSX.utils.aoa_to_sheet([['MOEDAS POR ATENDENTE — ' + nomeMes(mes).toUpperCase()], [], ['ATENDENTE', 'DIAS', 'ACUMULADO', 'ENTREGUE', 'SALDO']].concat(mo.map(x => [x.p.nome, x.dias, x.acc / 100, x.ent / 100, x.saldo / 100])));
+  Object.keys(ws2).forEach(k => { if (/^[C-E]\d+$/.test(k) && Number(k.slice(1)) > 3) ws2[k].z = money; }); ws2['!cols'] = [{ wch: 24 }, { wch: 8 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Fechamento geral'); XLSX.utils.book_append_sheet(wb, ws2, 'Moedas');
+  const nome = `FIN - FECHAMENTO GERAL DE CAIXA - ${MESES[m - 1]} ${y}.xlsx`; XLSX.writeFile(wb, nome); toast('Planilha gerada: ' + nome);
+}
+
+/* ============================================================
+   ERROS DE CAIXA (gestão) — fin_erros/{id} + quebras lançadas nos fechamentos das atendentes
+   ============================================================ */
+const TIPOS_ERRO = ['Quebra de caixa (falta de dinheiro)', 'Sobra de caixa', 'Troco errado', 'Forma de pagamento lançada errada', 'Valor lançado errado no sistema', 'Comprovante faltando (cartão / PIX)', 'Envelope / malote com diferença', 'Crédito bancário sem identificação', 'Erro no fechamento do caixa', 'Outro'];
+const TIPO_QUEBRA = TIPOS_ERRO[0];
+const ER = { de: null, ate: null, pessoa: 'all', tipo: 'all', key: null, unsubs: [], manuais: [], fechs: [], loadedM: false, loadedF: false };
+function closeErros() { ER.unsubs.forEach(u => { try { u(); } catch (e) { } }); ER.unsubs = []; ER.key = null; ER.loadedM = ER.loadedF = false; }
+function useErros() {
+  const key = ER.de + '|' + ER.ate; if (ER.key === key) return;
+  closeErros(); ER.key = key;
+  ER.unsubs.push(Back.gRange('fin_erros', 'dia', ER.de, ER.ate, docs => { ER.manuais = docs.map(x => normErro(x.id, x.d)).filter(Boolean); ER.loadedM = true; errLista(); }, onSubError));
+  ER.unsubs.push(Back.gRange('fechamentos', 'dia', ER.de, ER.ate, docs => { ER.fechs = docs.map(x => normFech(x.id, x.d)).filter(Boolean); ER.loadedF = true; errLista(); }, onSubError));
+}
+function normErro(id, d) {
+  if (!d || typeof d.dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.dia) || typeof d.pessoa !== 'string') return null;
+  return { id, dia: d.dia, pessoa: d.pessoa.slice(0, 12), pessoaNome: typeof d.pessoaNome === 'string' ? d.pessoaNome.slice(0, 40) : '', tipo: typeof d.tipo === 'string' && d.tipo.trim() ? d.tipo.slice(0, 80) : 'Outro', valor: Math.max(0, numOk(d.valor)), descricao: typeof d.descricao === 'string' ? d.descricao.slice(0, 400) : '', origem: 'manual' };
+}
+function nomePessoa(id, fallback) { const p = finPessoas().find(x => x.id === id); return p ? p.nome : (fallback || id); }
+function errTodos() {
+  const auto = ER.fechs.filter(f => f.quebra > 0).map(f => ({ id: 'q_' + f.id, dia: f.dia, pessoa: 'c' + f.caixa, pessoaNome: cxName(f.caixa), tipo: TIPO_QUEBRA, valor: f.quebra, descricao: f.quebraJust || '(sem justificativa)', origem: 'fechamento' }));
+  return ER.manuais.concat(auto).sort((a, b) => a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0);
+}
+function errFiltrados() { return errTodos().filter(e => (ER.pessoa === 'all' || e.pessoa === ER.pessoa) && (ER.tipo === 'all' || e.tipo === ER.tipo)); }
+function errRender(box) {
+  if (!ER.de) { ER.ate = hoje(); ER.de = hoje().slice(0, 8) + '01'; }
+  const tipos = Array.from(new Set(TIPOS_ERRO.concat(ER.manuais.map(e => e.tipo))));
+  box.innerHTML = `
+    <div class="fe-tools er-hide-print" style="margin-top:-4px">
+      <div class="f"><label for="erDe">De</label><input type="date" id="erDe" value="${ER.de}"></div>
+      <div class="f"><label for="erAte">Até</label><input type="date" id="erAte" value="${ER.ate}"></div>
+      <div class="f"><label for="erP">Quem errou</label><select id="erP"><option value="all">Todas as pessoas</option>${finPessoas().map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select></div>
+      <div class="f"><label for="erT">Tipo de erro</label><select id="erT"><option value="all">Todos os tipos</option>${tipos.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select></div>
+      <div class="f"><label>&nbsp;</label><div style="display:flex;gap:6px"><button class="bt" data-per="mes">Este mês</button><button class="bt" data-per="3m">3 meses</button><button class="bt" data-per="ano">Ano</button></div></div>
+      <div class="sp"></div>
+      <button class="bt pri" id="erNovo">+ Registrar erro</button>
+      <button class="bt" id="erPrint">🖨 Imprimir relatório</button>
+      <button class="bt" id="erXls">⬇ Excel</button>
+    </div>
+    <div id="erBody"></div>`;
+  $('#erP').value = ER.pessoa; $('#erT').value = ER.tipo;
+  $('#erDe').onchange = e => { if (e.target.value) { ER.de = e.target.value; useErros(); errLista(); } };
+  $('#erAte').onchange = e => { if (e.target.value) { ER.ate = e.target.value; useErros(); errLista(); } };
+  $('#erP').onchange = e => { ER.pessoa = e.target.value; errLista(); };
+  $('#erT').onchange = e => { ER.tipo = e.target.value; errLista(); };
+  $$('[data-per]', box).forEach(b => b.onclick = () => { const h = hoje(); ER.ate = h; ER.de = b.dataset.per === 'mes' ? h.slice(0, 8) + '01' : b.dataset.per === 'ano' ? h.slice(0, 5) + '01-01' : addDias(h, -90); $('#erDe').value = ER.de; $('#erAte').value = ER.ate; useErros(); errLista(); });
+  $('#erNovo').onclick = () => errAbrir(null, {});
+  $('#erPrint').onclick = () => window.print();
+  $('#erXls').onclick = errExportar;
+  useErros(); errLista();
+}
+function errLista() {
+  const box = $('#erBody'); if (!box) return;
+  if (!ER.loadedM || !ER.loadedF) { box.innerHTML = '<div class="card empty">Carregando…</div>'; return; }
+  const L = errFiltrados();
+  const quebras = L.filter(e => e.tipo === TIPO_QUEBRA);
+  const vFalta = quebras.reduce((a, e) => a + e.valor, 0);
+  const porP = {}; L.forEach(e => { const k = e.pessoa; const o = porP[k] || (porP[k] = { id: k, nome: nomePessoa(k, e.pessoaNome), n: 0, q: 0, v: 0, tipos: {} }); o.n++; if (e.tipo === TIPO_QUEBRA) { o.q++; o.v += e.valor; } o.tipos[e.tipo] = (o.tipos[e.tipo] || 0) + 1; });
+  const pessoas = Object.values(porP).sort((a, b) => b.n - a.n || b.v - a.v);
+  const porT = {}; L.forEach(e => { const o = porT[e.tipo] || (porT[e.tipo] = { tipo: e.tipo, n: 0, v: 0 }); o.n++; o.v += e.valor; });
+  const tipos = Object.values(porT).sort((a, b) => b.n - a.n);
+  const maxP = Math.max(1, ...pessoas.map(p => p.n)), maxT = Math.max(1, ...tipos.map(t => t.n));
+  const top = pessoas[0];
+  const periodo = `${fmtDia(ER.de)}/${ER.de.slice(0, 4)} a ${fmtDia(ER.ate)}/${ER.ate.slice(0, 4)}`;
+  const filtros = [ER.pessoa !== 'all' ? nomePessoa(ER.pessoa) : '', ER.tipo !== 'all' ? ER.tipo : ''].filter(Boolean).join(' · ');
+  box.innerHTML = `
+    <div class="fe-print-h"><h2>RELATÓRIO DE ERROS DE CAIXA — ${periodo}${filtros ? ' — ' + esc(filtros) : ''}</h2></div>
+    <div class="kpis">
+      <div class="card kpi main"><small>Erros no período</small><b class="num">${L.length}</b><span>${periodo}</span></div>
+      <div class="card kpi"><small>Quebras de caixa</small><b class="num">${quebras.length}</b><span>vezes em que faltou dinheiro</span></div>
+      <div class="card kpi"><small>Valor total das faltas</small><b class="num" style="color:var(--danger)">${brl(vFalta)}</b><span>soma das quebras de caixa</span></div>
+      <div class="card kpi"><small>Mais erros</small><b class="num" style="font-size:22px">${top ? esc(top.nome) : '—'}</b><span>${top ? top.n + ' erro(s)' : 'nenhum erro no período'}</span></div>
+    </div>
+    <div class="er-grid">
+      <section class="card"><div class="card-h"><h2>Erros por pessoa</h2><span class="tag">quem errou</span></div>
+        <div class="fe-wrap"><table class="t num"><thead><tr><th>Pessoa</th><th class="r">Erros</th><th class="r">Quebras</th><th class="r">Valor das faltas</th><th>Erro mais comum</th></tr></thead>
+        <tbody>${pessoas.length ? pessoas.map(p => { const mc = Object.entries(p.tipos).sort((a, b) => b[1] - a[1])[0]; return `<tr><td><b>${esc(p.nome)}</b><div class="bar-l"><i style="width:${Math.round(p.n / maxP * 120)}px"></i></div></td><td class="r">${p.n}</td><td class="r">${p.q}</td><td class="r" style="${p.v ? 'color:var(--danger);font-weight:700' : ''}">${brlSemSimbolo(p.v)}</td><td><span class="er-tag">${esc(mc[0])}</span></td></tr>`; }).join('') : '<tr><td colspan="5" class="empty">Nenhum erro no período.</td></tr>'}</tbody></table></div>
+      </section>
+      <section class="card"><div class="card-h"><h2>Temas mais comuns</h2><span class="tag">o que errou — base para as melhorias</span></div>
+        <div class="fe-wrap"><table class="t num"><thead><tr><th>Tipo de erro</th><th class="r">Vezes</th><th class="r">%</th><th class="r">Valor</th></tr></thead>
+        <tbody>${tipos.length ? tipos.map(t => `<tr><td><b>${esc(t.tipo)}</b><div class="bar-l"><i class="${t.tipo === TIPO_QUEBRA ? 'r' : ''}" style="width:${Math.round(t.n / maxT * 160)}px"></i></div></td><td class="r">${t.n}</td><td class="r">${Math.round(t.n / L.length * 100)}%</td><td class="r">${t.v ? brlSemSimbolo(t.v) : '–'}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">Nenhum erro no período.</td></tr>'}</tbody></table></div>
+      </section>
+    </div>
+    <section class="card">
+      <div class="card-h"><h2>Ocorrências</h2><span class="tag">${L.length} registro(s)</span></div>
+      <div class="fe-wrap"><table class="t num"><thead><tr><th>Data</th><th>Quem errou</th><th>Tipo</th><th>O que aconteceu</th><th class="r">Valor</th><th class="er-hide-print">Origem</th><th class="r er-hide-print"></th></tr></thead>
+      <tbody>${L.length ? L.map(e => `<tr><td style="white-space:nowrap">${fmtDia(e.dia)}/${e.dia.slice(2, 4)}</td><td><b>${esc(nomePessoa(e.pessoa, e.pessoaNome))}</b></td><td><span class="er-tag ${e.origem === 'fechamento' ? 'auto' : ''}">${esc(e.tipo)}</span></td><td style="white-space:normal;min-width:220px">${esc(e.descricao)}</td><td class="r" style="${e.valor ? 'font-weight:700' : ''}">${e.valor ? brlSemSimbolo(e.valor) : '–'}</td><td class="er-hide-print"><small class="mut">${e.origem === 'fechamento' ? 'fechamento da atendente' : 'registrado no financeiro'}</small></td><td class="r er-hide-print" style="white-space:nowrap">${e.origem === 'manual' ? `<button class="link-btn" data-ered="${e.id}">Editar</button>` : `<button class="link-btn" data-erfe="${e.dia}|${e.pessoa}">Ver dia</button>`}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">Nenhum erro registrado neste período. 👏</td></tr>'}</tbody></table></div>
+    </section>
+    <p class="sub er-hide-print" style="margin-top:12px">As quebras de caixa lançadas pelas atendentes no Fechamento entram aqui sozinhas. Os demais erros você registra em "+ Registrar erro" ou pela conferência do dia.</p>`;
+  box.onclick = e => {
+    const ed = e.target.closest('[data-ered]'); if (ed) { const er = ER.manuais.find(x => x.id === ed.dataset.ered); if (er) errAbrir(er, {}); return; }
+    const fe = e.target.closest('[data-erfe]'); if (fe) { const [dia, pid] = fe.dataset.erfe.split('|'); FE.caixa = pid.slice(1); FE.mes = dia.slice(0, 7); location.hash = '#fechamento'; }
+  };
+}
+function errAbrir(er, pre) {
+  let ov = $('#ovF');
+  if (!ov) { ov = document.createElement('div'); ov.className = 'ovf'; ov.id = 'ovF'; document.body.appendChild(ov); }
+  const pessoas = finPessoas();
+  const tipoAtual = er ? er.tipo : (pre.tipo || '');
+  const tipoNaLista = !tipoAtual || TIPOS_ERRO.includes(tipoAtual);
+  ov.innerHTML = `<div class="fmodal" role="dialog" aria-modal="true" style="max-width:640px">
+    <div class="fm-h"><div><small>Financeiro · Gestão de erros</small><h3>${er ? 'Editar erro de caixa' : 'Registrar erro de caixa'}</h3></div><button class="fm-x" id="erX" aria-label="Fechar">×</button></div>
+    <div style="padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px">
+      <div class="fm-f"><label for="eDia">Data</label><input type="date" id="eDia" value="${er ? er.dia : (pre.dia || hoje())}" style="width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px"></div>
+      <div class="fm-f"><label for="eP">Quem errou</label><select id="eP">${pessoas.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('')}${er && !pessoas.some(p => p.id === er.pessoa) ? `<option value="${esc(er.pessoa)}">${esc(er.pessoaNome || er.pessoa)}</option>` : ''}</select></div>
+      <div class="fm-f" style="grid-column:1/-1"><label for="eT">O que errou (tipo)</label><select id="eT">${TIPOS_ERRO.map(t => `<option>${esc(t)}</option>`).join('')}</select></div>
+      <div class="fm-f" style="grid-column:1/-1" id="eOutroBox"><label for="eOutro">Descreva o tipo <i>· aparece no relatório como um tema</i></label><input id="eOutro" maxlength="80" value="${tipoNaLista ? '' : esc(tipoAtual)}" style="width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px"></div>
+      <div class="fm-f"><label for="eV">Valor envolvido <i>· opcional</i></label><div class="fm-in"><span>R$</span><input id="eV" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${er && er.valor ? brlSemSimbolo(er.valor) : ''}"></div></div>
+      <div></div>
+      <div class="fm-f" style="grid-column:1/-1"><label for="eD">O que aconteceu</label><textarea id="eD" maxlength="400" placeholder="Ex.: cobrou R$ 85,00 de busca, mas o correto era R$ 58,00">${esc(er ? er.descricao : '')}</textarea></div>
+    </div>
+    <div class="fm-foot">${er ? '<button class="btn sec" id="eDel" style="color:var(--danger)">Excluir</button>' : ''}<span class="sp"></span><button class="btn sec" id="eCancel">Cancelar</button><button class="btn pri" id="eSave">Salvar erro</button></div>
+  </div>`;
+  ov.classList.add('show');
+  const sP = $('#eP'), sT = $('#eT');
+  sP.value = er ? er.pessoa : (pre.pessoa || pessoas[0].id);
+  sT.value = tipoNaLista ? (tipoAtual || TIPOS_ERRO[0]) : 'Outro';
+  const sync = () => { $('#eOutroBox').style.display = sT.value === 'Outro' ? '' : 'none'; };
+  sT.onchange = sync; sync();
+  const fechar = () => { ov.classList.remove('show'); ov.innerHTML = ''; };
+  $('#erX').onclick = fechar; $('#eCancel').onclick = fechar;
+  $('#eV').addEventListener('blur', e => { const c = parseMoney(e.target.value); if (c !== null) e.target.value = c ? brlSemSimbolo(c) : ''; });
+  $('#eSave').onclick = async () => {
+    const dia = $('#eDia').value; const v = parseMoney($('#eV').value); const desc = $('#eD').value.trim();
+    const tipo = sT.value === 'Outro' ? ($('#eOutro').value.trim() || 'Outro') : sT.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) { toast('Informe a data.'); return; }
+    if (v === null) { toast('Valor inválido.'); return; }
+    if (desc.length < 3) { toast('Descreva o que aconteceu.'); $('#eD').focus(); return; }
+    const id = er ? er.id : 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const body = { dia, mes: dia.slice(0, 7), pessoa: sP.value, pessoaNome: sP.options[sP.selectedIndex].text, tipo, valor: v, descricao: desc.slice(0, 400), updatedAt: Date.now() };
+    try { await Back.gSet('fin_erros', id, body); fechar(); toast('Erro registrado.'); if (dia < ER.de || dia > ER.ate) { /* fora do período exibido */ } }
+    catch (e) { onWriteError(e); }
+  };
+  if (er) $('#eDel').onclick = async () => {
+    if (!(await confirmar({ titulo: 'Excluir este registro de erro?', texto: `${nomePessoa(er.pessoa, er.pessoaNome)} · ${fmtDia(er.dia, true)} · ${er.tipo}`, ok: 'Excluir', perigo: true }))) return;
+    try { await Back.gDel('fin_erros', er.id); fechar(); toast('Registro excluído.'); } catch (e) { onWriteError(e); }
+  };
+  setTimeout(() => $('#eD').focus(), 50);
+}
+async function errExportar() {
+  let XLSX; try { XLSX = await carregarXLSX(); } catch (e) { toast('Não foi possível carregar o exportador.'); return; }
+  const L = errFiltrados(); const money = '"R$" #,##0.00';
+  const aoa = [['RELATÓRIO DE ERROS DE CAIXA — ' + fmtDia(ER.de) + '/' + ER.de.slice(0, 4) + ' a ' + fmtDia(ER.ate) + '/' + ER.ate.slice(0, 4)], [], ['DATA', 'QUEM ERROU', 'TIPO', 'O QUE ACONTECEU', 'VALOR', 'ORIGEM']];
+  L.forEach(e => { const [y, m, d] = e.dia.split('-').map(Number); aoa.push([(Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000, nomePessoa(e.pessoa, e.pessoaNome), e.tipo, e.descricao, e.valor / 100, e.origem === 'fechamento' ? 'Fechamento da atendente' : 'Financeiro']); });
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  for (let r = 4; r < 4 + L.length; r++) { ws['A' + r].z = 'dd/mm/yyyy'; ws['E' + r].z = money; }
+  ws['!cols'] = [{ wch: 12 }, { wch: 22 }, { wch: 36 }, { wch: 60 }, { wch: 12 }, { wch: 22 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Erros');
+  const nome = `FIN - RELATÓRIO DE ERROS DE CAIXA - ${ER.de} a ${ER.ate}.xlsx`; XLSX.writeFile(wb, nome); toast('Planilha gerada: ' + nome);
+}
+
 /* ---------- exportar para Excel (mesmo formato da planilha) ---------- */
 function carregarXLSX() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = () => res(window.XLSX); s.onerror = () => rej(new Error('xlsx')); document.head.appendChild(s); });
 }
+function colL(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
 function abaCaixa(XLSX, n) {
   const { docs } = linhasCaixa(n); const lista = docs.slice().sort((a, b) => a.dia < b.dia ? -1 : 1);
   const [y, m] = FE.mes.split('-').map(Number);
-  const head = [MESES[m - 1]].concat(FECH_CAMPOS.map(c => c.x), ['VALOR DEPÓSITO', 'MOEDAS', 'DESPESAS', 'CAIXA', 'OBS']);
+  const NC = FECH_CAMPOS.length; // colunas B.. dos campos
+  const cDep = colL(NC + 1), cMoe = colL(NC + 2), cDes = colL(NC + 3), cCx = colL(NC + 4), cObs = colL(NC + 5), cJus = colL(NC + 6);
+  const cTroco = colL(1 + FECH_CAMPOS.findIndex(c => c.k === 'troco'));
+  const head = [MESES[m - 1]].concat(FECH_CAMPOS.map(c => c.x), ['VALOR DEPÓSITO', 'MOEDAS', 'DESPESAS', 'CAIXA', 'OBS', 'JUSTIFICATIVA DA QUEBRA']);
   const aoa = [['FECHAMENTO DE CAIXA — ' + cxName(n).toUpperCase() + ' — ' + nomeMes(FE.mes).toUpperCase()], [], head];
-  lista.forEach(f => { const [yy, mm, dd] = f.dia.split('-').map(Number); aoa.push([(Date.UTC(yy, mm - 1, dd) - Date.UTC(1899, 11, 30)) / 86400000].concat(FECH_CAMPOS.map(c => f[c.k] / 100), [null, f.moedas / 100, f.despesas / 100, null, f.obs || ''])); });
+  lista.forEach(f => { const [yy, mm, dd] = f.dia.split('-').map(Number); aoa.push([(Date.UTC(yy, mm - 1, dd) - Date.UTC(1899, 11, 30)) / 86400000].concat(FECH_CAMPOS.map(c => f[c.k] / 100), [null, f.moedas / 100, f.despesas / 100, null, f.obs || '', f.quebraJust || ''])); });
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   const R0 = 4, R1 = 3 + lista.length; const money = '"R$" #,##0.00;[Red]-"R$" #,##0.00';
+  const campos = FECH_CAMPOS.map((c, i) => colL(i + 1));
   for (let r = R0; r <= R1; r++) {
-    ws['K' + r] = { t: 'n', f: `B${r}-C${r}-D${r}-E${r}-F${r}-G${r}-H${r}-I${r}-J${r}`, z: money };
-    ws['N' + r] = { t: 'n', f: `C${r}+SUM(L$${R0}:L${r})`, z: money };
+    ws[cDep + r] = { t: 'n', f: campos[0] + r + campos.slice(1).map(c => '-' + c + r).join(''), z: money };
+    ws[cCx + r] = { t: 'n', f: `${cTroco}${r}+SUM(${cMoe}$${R0}:${cMoe}${r})`, z: money };
     ws['A' + r].z = 'dd/mm/yyyy';
-    'BCDEFGHIJLM'.split('').forEach(col => { if (ws[col + r]) ws[col + r].z = money; });
+    campos.concat([cMoe, cDes]).forEach(col => { if (ws[col + r]) ws[col + r].z = money; });
   }
   if (lista.length) {
     const T = R1 + 1; ws['A' + T] = { t: 's', v: 'TOTAL' };
-    'BDEFGHIJKLM'.split('').forEach(col => ws[col + T] = { t: 'n', f: `SUM(${col}${R0}:${col}${R1})`, z: money });
-    ws['!ref'] = 'A1:O' + T;
+    campos.filter(c => c !== cTroco).concat([cDep, cMoe, cDes]).forEach(col => ws[col + T] = { t: 'n', f: `SUM(${col}${R0}:${col}${R1})`, z: money });
+    ws['!ref'] = 'A1:' + cJus + T;
   }
-  ws['!cols'] = [12, 14, 11, 12, 13, 15, 13, 13, 12, 13, 16, 11, 11, 12, 28].map(w => ({ wch: w }));
-  ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 14 } }];
+  ws['!cols'] = [12].concat(FECH_CAMPOS.map(() => 14), [16, 11, 11, 12, 28, 40]).map(w => ({ wch: w }));
+  ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: NC + 6 } }];
   return ws;
 }
 async function exportarExcel() {
@@ -1624,8 +2190,8 @@ async function exportarExcel() {
   if (FE.caixa === 'all') {
     const res = [['RESUMO DO FECHAMENTO DE CAIXA — ' + nomeMes(FE.mes).toUpperCase()], [], ['CAIXA', 'DIAS'].concat(FECH_CAMPOS.filter(c => c.k !== 'troco').map(c => c.x), ['VALOR DEPÓSITO', 'MOEDAS', 'DESPESAS'])];
     CX.forEach(n => { const { docs } = linhasCaixa(n); const t = somaFech(docs); res.push([cxName(n), docs.length].concat(FECH_CAMPOS.filter(c => c.k !== 'troco').map(c => t[c.k] / 100), [t.deposito / 100, t.moedas / 100, t.despesas / 100])); });
-    const wsR = XLSX.utils.aoa_to_sheet(res); wsR['!cols'] = Array(13).fill({ wch: 15 });
-    Object.keys(wsR).forEach(k => { if (/^[C-M]\d+$/.test(k) && Number(k.slice(1)) > 3) wsR[k].z = '"R$" #,##0.00;[Red]-"R$" #,##0.00'; });
+    const wsR = XLSX.utils.aoa_to_sheet(res); wsR['!cols'] = Array(16).fill({ wch: 15 });
+    Object.keys(wsR).forEach(k => { const mm = k.match(/^([A-Z]+)(\d+)$/); if (mm && mm[1] > 'B' && mm[1].length === 1 && Number(mm[2]) > 3 && typeof wsR[k].v === 'number') wsR[k].z = '"R$" #,##0.00;[Red]-"R$" #,##0.00'; });
     XLSX.utils.book_append_sheet(wb, wsR, 'Resumo');
     CX.forEach(n => XLSX.utils.book_append_sheet(wb, abaCaixa(XLSX, n), ('Caixa ' + pad(n))));
     nome = `FECHAMENTO CAIXAS - ${MESES[m - 1]} ${y}.xlsx`;
