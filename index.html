@@ -586,6 +586,47 @@ function calcRepasses(lista) {
   return out;
 }
 /*CALC-END*/
+/*OCIAN-START*/
+// Lê o "RELATÓRIO RESUMIDO DOS CAIXAS" da Ocian (texto do PDF, linha a linha).
+function ocianMoney(s) { const v = parseInt(String(s).replace(/[()\s]/g, '').replace(/\./g, '').replace(',', ''), 10); return Number.isFinite(v) ? Math.abs(v) : 0; }
+function ocianNorm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim(); }
+function linhasDeItens(itens) {
+  // itens: [{str, x, y, page}] → linhas de texto (mesma altura = mesma linha), na ordem da página
+  const ord = itens.filter(i => i.str && i.str.trim()).sort((a, b) => a.page - b.page || b.y - a.y || a.x - b.x);
+  const linhas = []; let cur = null;
+  ord.forEach(i => {
+    if (!cur || cur.page !== i.page || Math.abs(cur.y - i.y) > 2.5) { cur = { page: i.page, y: i.y, it: [] }; linhas.push(cur); }
+    cur.it.push(i);
+  });
+  return linhas.map(l => l.it.sort((a, b) => a.x - b.x).map(i => i.str).join(' ').replace(/\s+/g, ' ').trim());
+}
+function parseOcian(linhas) {
+  const L = linhas.map(ocianNorm);
+  const txt = L.join('\n');
+  const md = txt.match(/MOVIMENTO DO DIA\s+(\d{2})\/(\d{2})\/(\d{4})/);
+  const dia = md ? `${md[3]}-${md[2]}-${md[1]}` : null;
+  const blocos = []; let cur = null;
+  L.forEach(l => {
+    const mc = l.match(/^CAIXA:\s*(.+)$/);
+    if (mc) { cur = { nome: mc[1].replace(/^CAIXA\s*-\s*/, '').trim(), ls: [] }; blocos.push(cur); return; }
+    if (/TOTAL GERAL DOS CAIXAS/.test(l)) { cur = { nome: '__TOTAL__', ls: [] }; blocos.push(cur); return; }
+    if (cur) cur.ls.push(l);
+  });
+  const NUM = '(\\(?[\\d.]+,\\d{2}\\)?)';
+  const RX = {
+    dinheiro: new RegExp('SALDO DINHEIRO ' + NUM), creditoBancario: new RegExp('SALDO CREDITO BANCARIO ' + NUM),
+    debito: new RegExp('SALDO CARTAO DE DEBITO ' + NUM), credito: new RegExp('SALDO CARTAO DE CREDITO ' + NUM),
+    pix: new RegExp('SALDO PIX ' + NUM), pex: new RegExp('SALDO PEX ' + NUM), onr: new RegExp('SALDO ONR ' + NUM),
+    despesas: new RegExp('PAGAMENTO DE DESPESAS ' + NUM), abertura: new RegExp('ABERTURA DE CAIXA ' + NUM),
+    entradaDinheiro: new RegExp('TOTAL ENTRADA EM DINHEIRO ' + NUM)
+  };
+  const ler = ls => { const o = {}; Object.entries(RX).forEach(([k, re]) => { o[k] = 0; for (const l of ls) { const m = l.match(re); if (m) { o[k] = ocianMoney(m[1]); break; } } }); return o; };
+  const caixas = blocos.filter(b => b.nome !== '__TOTAL__').map(b => Object.assign({ nome: b.nome }, ler(b.ls)));
+  const tb = blocos.find(b => b.nome === '__TOTAL__');
+  const total = tb ? ler(tb.ls) : null;
+  return { dia, caixas, total };
+}
+/*OCIAN-END*/
 /*IMPORT-START*/
 // Lê as planilhas de fechamento antigas: acha o cabeçalho (RI, TROCO, PIX…) e pega as linhas do mês pedido.
 function normHdr(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim(); }
@@ -1705,15 +1746,16 @@ async function importarPlanilha(file) {
    fin_conf/{dia}_{pessoa}   conferência de cada atendente no dia
    fin_config/pessoas        pessoas extras na conferência (ex.: Nayara – Certidão)
    ============================================================ */
+// Campos que vêm do relatório da Ocian (mesma ordem da planilha "FIN - 00 - Fechamento Diário do caixa")
 const FIN_OCIAN = [
-  { k: 'dinheiro', l: 'Dinheiro' }, { k: 'moedas', l: 'Moedas' }, { k: 'creditoBancario', l: 'Crédito bancário' }, { k: 'onr', l: 'ONR' },
-  { k: 'credito', l: 'Cartão de crédito' }, { k: 'debito', l: 'Cartão de débito' }, { k: 'pix', l: 'PIX' }, { k: 'pex', l: 'PEX' }
+  { k: 'dinheiro', l: 'Dinheiro (RI)' }, { k: 'creditoBancario', l: 'Crédito bancário' }, { k: 'onr', l: 'ONR' },
+  { k: 'debito', l: 'Débito' }, { k: 'credito', l: 'Crédito' }, { k: 'pix', l: 'PIX QR Code' }, { k: 'pex', l: 'PEX (link / QR de aptidão)' }, { k: 'despesas', l: 'Despesas' }
 ];
-const FIN_DIA_KEYS = FIN_OCIAN.map(c => c.k).concat(['posHorario', 'despesas', 'chequeProprio', 'quebra']);
-// Valor do depósito do dia = Dinheiro − Cheque próprio − Quebra de caixa
-function finDeposito(d) { return (d.dinheiro | 0) - (d.chequeProprio | 0) - (d.quebra | 0); }
+const FIN_DIA_KEYS = FIN_OCIAN.map(c => c.k).concat(['chequeProprio', 'quebra', 'posHorario', 'moedas']);
+// VALOR DEPÓSITO = Dinheiro (RI) − Cheque próprio − Quebra de caixa − Moedas   (igual à planilha: =D−E−F−H)
+function finDeposito(d) { return (d.dinheiro | 0) - (d.chequeProprio | 0) - (d.quebra | 0) - (d.moedas | 0); }
 const FIN_CONF_KEYS = ['recebido', 'envelope', 'moedasEntregues'];
-const FIN = { mes: null, dia: null, aba: 'dia', dias: [], conf: [], extras: null, unsubs: [], loadedD: false, loadedC: false, dirty: false };
+const FIN = { mes: null, dia: null, aba: 'dia', dias: [], conf: [], extras: null, unsubs: [], loadedD: false, loadedC: false, dirty: false, imp: null };
 function closeFin() { closeErros(); FIN.unsubs.forEach(u => { try { u(); } catch (e) { } }); FIN.unsubs = []; FIN.mes = null; FIN.loadedD = FIN.loadedC = false; }
 function useFinMes(mes) {
   if (FIN.mes === mes) return;
@@ -1725,7 +1767,7 @@ function useFinMes(mes) {
 function numOk(v) { const n = Number(v); return Number.isFinite(n) ? Math.round(n) : 0; }
 function normFinDia(id, d) {
   if (!d || typeof d.dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.dia)) return null;
-  const o = { id, dia: d.dia, obs: typeof d.obs === 'string' ? d.obs.slice(0, 300) : '', quebraJust: typeof d.quebraJust === 'string' ? d.quebraJust.slice(0, 200) : '' };
+  const o = { id, dia: d.dia, obs: typeof d.obs === 'string' ? d.obs.slice(0, 600) : '', quebraJust: typeof d.quebraJust === 'string' ? d.quebraJust.slice(0, 200) : '' };
   FIN_DIA_KEYS.forEach(k => o[k] = Math.max(0, numOk(d[k])));
   o.pe = o.credito + o.debito + o.pix + o.pex; o.deposito = finDeposito(o); return o;
 }
@@ -1733,6 +1775,7 @@ function normFinConf(id, d) {
   if (!d || typeof d.dia !== 'string' || typeof d.pessoa !== 'string') return null;
   const o = { id, dia: d.dia, pessoa: d.pessoa, obs: typeof d.obs === 'string' ? d.obs.slice(0, 200) : '', okCb: !!d.okCb, okCartao: !!d.okCartao, okPix: !!d.okPix };
   FIN_CONF_KEYS.forEach(k => o[k] = Math.max(0, numOk(d[k])));
+  ['ocDinheiro', 'ocCb', 'ocCartao', 'ocPix'].forEach(k => o[k] = d[k] == null ? null : Math.max(0, numOk(d[k])));
   o.temEnvelope = d.envelope != null && d.envelope !== ''; return o;
 }
 function finPessoas() {
@@ -1751,6 +1794,7 @@ function renderFinanceiro(v) {
       <div class="f" id="fiDiaBox"><label for="fiDia">Dia</label><div style="display:flex;gap:6px"><button class="bt" id="fiPrev" aria-label="Dia anterior">‹</button><input type="date" id="fiDia"><button class="bt" id="fiNext" aria-label="Próximo dia">›</button><button class="bt" id="fiHoje">Hoje</button></div></div>
       <div class="f" id="fiMesBox"><label for="fiMes">Mês</label><input type="month" id="fiMes"></div>
       <div class="sp"></div>
+      <button class="bt pri" id="fiOcian">⬆ Importar relatório da Ocian</button><input type="file" id="fiOcianFile" accept="application/pdf,.pdf" hidden>
       <button class="bt" id="fiXls">⬇ Exportar Excel</button>
     </div>
     <div id="fiBody"></div>`;
@@ -1762,6 +1806,8 @@ function renderFinanceiro(v) {
   $('#fiHoje').onclick = () => irDia(hoje());
   $('#fiMes').onchange = e => { if (e.target.value) { FIN.dia = e.target.value + '-01'; useFinMes(e.target.value); useFechMes(e.target.value); finRender(); } };
   $('#fiXls').onclick = finExportar;
+  $('#fiOcian').onclick = () => { const i = $('#fiOcianFile'); i.value = ''; i.click(); };
+  $('#fiOcianFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (f) finImportarOcian(f); };
   useFinMes(FIN.dia.slice(0, 7)); useFechMes(FIN.dia.slice(0, 7));
   finRender();
 }
@@ -1771,6 +1817,7 @@ function finRender() {
   $('#fiDiaBox').style.display = FIN.aba === 'dia' ? '' : 'none';
   $('#fiMesBox').style.display = FIN.aba === 'mes' ? '' : 'none';
   $('#fiXls').style.display = FIN.aba === 'erros' ? 'none' : '';
+  $('#fiOcian').style.display = FIN.aba === 'dia' ? '' : 'none';
   $('#fiDia').value = FIN.dia; $('#fiMes').value = FIN.dia.slice(0, 7);
   if (!FIN.loadedD || !FIN.loadedC || !FIN.extras) { box.innerHTML = '<div class="card empty">Carregando…</div>'; return; }
   if (FIN.aba === 'erros') return errRender(box);
@@ -1782,28 +1829,38 @@ function finDeclarado(p, dia) {
   if (!p.caixa) return null;
   return FM.docs.find(f => f.caixa === p.caixa && f.dia === dia) || null;
 }
+// valores da Ocian de cada pessoa no dia: do relatório importado agora, ou do que já foi salvo
+function finOcPessoa(pid, dia) {
+  if (FIN.imp && FIN.imp.dia === dia && FIN.imp.porPessoa[pid]) return FIN.imp.porPessoa[pid];
+  const C = FIN.conf.find(x => x.dia === dia && x.pessoa === pid);
+  if (C && C.ocDinheiro != null) return { dinheiro: C.ocDinheiro, cb: C.ocCb || 0, cartao: C.ocCartao || 0, pix: C.ocPix || 0 };
+  return null;
+}
+const lbl = (t, sub) => `${t}${sub ? ` <span class="mut" style="font-weight:500">${sub}</span>` : ''}`;
 function finRenderDia(box) {
   const dia = FIN.dia; const mes = dia.slice(0, 7);
   const D = FIN.dias.find(x => x.dia === dia) || null;
   const ult = ultimoDiaUtil(mes) === dia;
   const pessoas = finPessoas();
+  const txIn = (id, val, max) => `<input id="${id}" class="tx fin-tx" maxlength="${max}" value="${esc(val || '')}" style="width:100%;height:46px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;font-size:15px">`;
   box.innerHTML = `
+    <div id="fiImpMsg"></div>
     <section class="card" style="margin-bottom:18px">
       <div class="card-h"><h2 class="fi-step"><i>1</i>Totais do relatório de caixa da Ocian</h2><span class="tag" style="text-transform:capitalize">${esc(fmtDia(dia, true))}${D ? ' · salvo' : ''}</span></div>
       <div class="fi-a">
         <div class="fi-grid">
           ${FIN_OCIAN.map(c => `<div class="fi-f"><label for="fd_${c.k}">${c.l}</label>${mInput('fd_' + c.k, D ? D[c.k] : 0)}</div>`).join('')}
-          <div class="fi-f"><label for="fd_posHorario">Recebido pós-horário <span class="mut" style="font-weight:500">(Parcela Express)</span></label>${mInput('fd_posHorario', D ? D.posHorario : 0)}</div>
-          <div class="fi-f"><label for="fd_despesas">Despesas</label>${mInput('fd_despesas', D ? D.despesas : 0)}</div>
-          <div class="fi-f"><label for="fd_chequeProprio">Cheque próprio <span class="mut" style="font-weight:500">(não vai ao banco)</span></label>${mInput('fd_chequeProprio', D ? D.chequeProprio : 0)}</div>
-          <div class="fi-f"><label for="fd_quebra">Quebra de caixa <span class="mut" style="font-weight:500">(falta)</span></label>${mInput('fd_quebra', D ? D.quebra : 0)}<span class="hint mut" id="fdQHint" style="font-size:11.5px"></span></div>
-          <div class="fi-f" style="grid-column:span 2" id="fdJustBox"><label for="fd_quebraJust">Justificativa da quebra</label><input id="fd_quebraJust" class="tx fin-tx" maxlength="200" value="${esc(D ? D.quebraJust : '')}" style="width:100%;height:46px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;font-size:15px"></div>
-          <div class="fi-f" style="grid-column:span 2"><label for="fd_obs">Comentário</label><input id="fd_obs" class="tx fin-tx" maxlength="300" value="${esc(D ? D.obs : '')}" style="width:100%;height:46px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;font-size:15px"></div>
+          <div class="fi-f"><label for="fd_chequeProprio">${lbl('Cheque próprio', '(não vai ao banco)')}</label>${mInput('fd_chequeProprio', D ? D.chequeProprio : 0)}</div>
+          <div class="fi-f"><label for="fd_quebra">${lbl('Quebra de caixa', '(falta)')}</label>${mInput('fd_quebra', D ? D.quebra : 0)}<span class="hint mut" id="fdQHint" style="font-size:11.5px"></span></div>
+          <div class="fi-f" style="grid-column:span 2"><label for="fd_posHorario">${lbl('Acrescentar', '— recebido fora do horário (Parcela Express)')}</label>${mInput('fd_posHorario', D ? D.posHorario : 0)}</div>
+          <div class="fi-f" style="grid-column:span 2" id="fdJustBox"><label for="fd_quebraJust">Justificativa da quebra</label>${txIn('fd_quebraJust', D ? D.quebraJust : '', 200)}</div>
+          <div class="fi-f" style="grid-column:1/-1"><label for="fd_obs">${lbl('Observação', '— ex.: protocolos pagos fora do horário')}</label>${txIn('fd_obs', D ? D.obs : '', 600)}</div>
         </div>
         <div class="fi-side num">
-          <div class="fi-box"><small>Valor recebido Parcela Express</small><b id="fsPe">R$ 0,00</b><small style="text-transform:none;letter-spacing:0;font-weight:500;margin-top:4px">crédito + débito + PIX + PEX</small></div>
-          <div class="fi-box dark"><small>Valor repassado</small><b id="fsRep">R$ 0,00</b><small id="fsRepTx" style="text-transform:none;letter-spacing:0;font-weight:500;margin-top:4px"></small></div>
-          <div class="fi-box dark"><small>Valor do depósito do dia</small><b id="fsDep">R$ 0,00</b><small style="text-transform:none;letter-spacing:0;font-weight:500;margin-top:4px">dinheiro − cheque próprio − quebra de caixa</small></div>
+          <div class="fi-box dark"><small>Valor depósito</small><b id="fsDep">R$ 0,00</b><small id="fsDepTx" style="text-transform:none;letter-spacing:0;font-weight:500;margin-top:4px"></small></div>
+          <div class="fi-box"><small>Moedas do dia</small><b id="fsMoe">R$ 0,00</b><small style="text-transform:none;letter-spacing:0;font-weight:500;margin-top:4px">soma das moedas das atendentes (parte 2)</small></div>
+          <div class="fi-box"><small>Valor recebido</small><b id="fsPe">R$ 0,00</b><small style="text-transform:none;letter-spacing:0;font-weight:500;margin-top:4px">débito + crédito + PIX + PEX</small></div>
+          <div class="fi-box dark"><small>Valor depositado (repasse)</small><b id="fsRep">R$ 0,00</b><small id="fsRepTx" style="text-transform:none;letter-spacing:0;font-weight:500;margin-top:4px"></small></div>
         </div>
       </div>
     </section>
@@ -1813,8 +1870,8 @@ function finRenderDia(box) {
         <thead><tr><th>Atendente</th><th>Dinheiro recebido</th><th>Valor no envelope</th><th>Moedas do dia</th>${ult ? '<th>Moedas entregues</th>' : ''}<th>Comprovantes conferidos</th><th>Situação</th></tr></thead>
         <tbody>${pessoas.map(p => {
           const C = FIN.conf.find(x => x.dia === dia && x.pessoa === p.id) || null;
-          const dec = finDeclarado(p, dia);
-          const rec = C ? C.recebido : (dec ? Math.max(0, dec.deposito) : 0);
+          const dec = finDeclarado(p, dia); const oc = finOcPessoa(p.id, dia);
+          const rec = C ? C.recebido : (oc ? oc.dinheiro : (dec ? Math.max(0, dec.deposito) : 0));
           return `<tr data-p="${p.id}">
             <td class="nm">${esc(p.nome)}<small>${p.caixa ? (S.nomes[p.caixa] ? 'Caixa ' + pad(p.caixa) : '&nbsp;') : 'Conferência'}</small></td>
             <td>${mInput('fr_' + p.id, rec, true)}<span class="hint" data-hr="${p.id}"></span></td>
@@ -1845,31 +1902,48 @@ function finRenderDia(box) {
     if (i) { i.value = brlSemSimbolo(Number(v)); FIN.dirty = true; finCalc(); }
   });
   $('#fiSave').onclick = finSalvarDia;
+  if (FIN.imp && FIN.imp.dia === dia && FIN.imp.pendente) finAplicarImport();
   finAtualizarDicas(); finCalc();
 }
 function lerMoney(id) { const i = $('#' + id); if (!i) return 0; const c = parseMoney(i.value); i.parentElement.classList.toggle('bad', c === null); return c || 0; }
 function finAtualizarDicas() {
   if (FIN.aba !== 'dia' || !$('#fiBody table.ct')) return;
   finPessoas().forEach(p => {
-    const dec = finDeclarado(p, FIN.dia);
+    const dec = finDeclarado(p, FIN.dia); const oc = finOcPessoa(p.id, FIN.dia);
     const hr = document.querySelector(`[data-hr="${p.id}"]`), he = document.querySelector(`[data-he="${p.id}"]`);
-    if (hr) hr.innerHTML = dec ? `fechamento: ${brlSemSimbolo(dec.deposito)} <button data-usar="fr|${p.id}|${dec.deposito}">usar</button>` : (p.caixa ? 'sem fechamento da atendente' : '');
+    const partes = [];
+    if (oc) partes.push(`Ocian: ${brlSemSimbolo(oc.dinheiro)} <button data-usar="fr|${p.id}|${oc.dinheiro}">usar</button>`);
+    if (dec) partes.push(`fechamento: ${brlSemSimbolo(dec.deposito)}${oc ? '' : ` <button data-usar="fr|${p.id}|${dec.deposito}">usar</button>`}`);
+    if (hr) hr.innerHTML = partes.join(' · ') || (p.caixa ? 'sem fechamento da atendente' : '');
     const envDec = dec ? Math.max(0, dec.deposito - dec.moedas) : null;
     if (he) he.innerHTML = dec ? `declarado: ${brlSemSimbolo(envDec)} <button data-usar="fe|${p.id}|${envDec}">usar</button>` : '';
-    const set = (k, v) => { const e = document.querySelector(`[data-dc="${p.id}-${k}"]`); if (e) e.textContent = v ? brlSemSimbolo(v) : ''; };
-    set('cb', dec ? dec.creditoBancario : 0); set('ca', dec ? dec.credito + dec.debito : 0); set('px', dec ? dec.pix : 0);
+    const set = (k, vOc, vAt) => {
+      const e = document.querySelector(`[data-dc="${p.id}-${k}"]`); if (!e) return;
+      if (oc) e.innerHTML = vOc || vAt ? `Ocian ${brlSemSimbolo(vOc)}${dec && vAt !== vOc ? ` <span style="color:var(--danger)">· atendente ${brlSemSimbolo(vAt)}</span>` : ''}` : '';
+      else e.textContent = vAt ? brlSemSimbolo(vAt) : '';
+    };
+    set('cb', oc ? oc.cb : 0, dec ? dec.creditoBancario : 0);
+    set('ca', oc ? oc.cartao : 0, dec ? dec.credito + dec.debito : 0);
+    set('px', oc ? oc.pix : 0, dec ? dec.pix : 0);
   });
   finCalc();
+}
+function finMoedasDiaTela() {
+  let tm = 0;
+  finPessoas().forEach(p => { const envInp = $('#fe_' + p.id); if (envInp && envInp.value.trim() !== '') tm += lerMoney('fr_' + p.id) - lerMoney('fe_' + p.id); });
+  return tm;
 }
 function finCalc() {
   if (!$('#fd_dinheiro')) return;
   const dia = FIN.dia; const o = {}; FIN_DIA_KEYS.forEach(k => o[k] = lerMoney('fd_' + k));
+  o.moedas = Math.max(0, finMoedasDiaTela());
   const lista = FIN.dias.filter(x => x.dia !== dia).concat([Object.assign({ dia }, o)]);
   const R = calcRepasses(lista)[dia];
   const antD = FIN.dias.filter(x => x.dia < dia).sort((a, b) => a.dia < b.dia ? 1 : -1)[0];
-  $('#fsPe').textContent = brl(R.pe); $('#fsRep').textContent = brl(R.rep);
-  $('#fsRepTx').textContent = `recebido ${brlSemSimbolo(R.pe)}` + (R.pos ? ` + pós-horário de hoje ${brlSemSimbolo(R.pos)}` : '') + (R.posAnt ? ` − pós-horário de ${fmtDia(antD.dia)} ${brlSemSimbolo(R.posAnt)}` : '');
+  $('#fsPe').textContent = brl(R.pe); $('#fsRep').textContent = brl(R.rep); $('#fsMoe').textContent = brl(o.moedas);
+  $('#fsRepTx').textContent = `recebido ${brlSemSimbolo(R.pe)}` + (R.posAnt ? ` − descontar (fora do horário de ${fmtDia(antD.dia)}) ${brlSemSimbolo(R.posAnt)}` : '') + (R.pos ? ` + acrescentar ${brlSemSimbolo(R.pos)}` : '');
   $('#fsDep').textContent = brl(finDeposito(o));
+  $('#fsDepTx').textContent = `dinheiro ${brlSemSimbolo(o.dinheiro)}` + (o.chequeProprio ? ` − cheque próprio ${brlSemSimbolo(o.chequeProprio)}` : '') + (o.quebra ? ` − quebra ${brlSemSimbolo(o.quebra)}` : '') + (o.moedas ? ` − moedas ${brlSemSimbolo(o.moedas)}` : '');
   const jb = $('#fdJustBox'); if (jb) jb.style.display = o.quebra > 0 ? '' : 'none';
   const qAt = finPessoas().reduce((a, p) => { const f = finDeclarado(p, dia); return a + (f ? f.quebra : 0); }, 0);
   const qh = $('#fdQHint'); if (qh) qh.textContent = qAt ? 'quebras lançadas pelas atendentes: ' + brlSemSimbolo(qAt) : '';
@@ -1898,8 +1972,9 @@ async function finSalvarDia() {
   const bad = $$('#fiBody .mi.bad'); if (bad.length) { toast('Há valores inválidos (em vermelho).'); return; }
   const dia = FIN.dia, mes = dia.slice(0, 7), btn = $('#fiSave'); btn.disabled = true; btn.textContent = 'Salvando…';
   // lê tudo da tela ANTES de gravar (a tela pode ser redesenhada durante a gravação)
-  const d = { dia, mes, obs: ($('#fd_obs').value || '').trim().slice(0, 300), quebraJust: ($('#fd_quebraJust').value || '').trim().slice(0, 200), updatedAt: Date.now() };
+  const d = { dia, mes, obs: ($('#fd_obs').value || '').trim().slice(0, 600), quebraJust: ($('#fd_quebraJust').value || '').trim().slice(0, 200), updatedAt: Date.now() };
   FIN_DIA_KEYS.forEach(k => d[k] = lerMoney('fd_' + k));
+  d.moedas = Math.max(0, finMoedasDiaTela());
   if (d.quebra > 0 && d.quebraJust.length < 3) { toast('Explique a quebra de caixa no campo de justificativa.'); btn.disabled = false; btn.textContent = 'Salvar o dia'; $('#fd_quebraJust').focus(); return; }
   if (!d.quebra) d.quebraJust = '';
   const ult = ultimoDiaUtil(mes) === dia;
@@ -1908,17 +1983,66 @@ async function finSalvarDia() {
     const envIn = $('#fe_' + p.id); const temEnv = envIn && envIn.value.trim() !== '';
     const tr_ = document.querySelector(`tr[data-p="${p.id}"]`);
     const ck = k => !!(tr_ && tr_.querySelector(`[data-ok="${k}"]`).checked);
+    const oc = finOcPessoa(p.id, dia);
     const c = { dia, mes, pessoa: p.id, recebido: lerMoney('fr_' + p.id), envelope: temEnv ? lerMoney('fe_' + p.id) : null, moedasEntregues: ult ? lerMoney('fm_' + p.id) : ((FIN.conf.find(x => x.dia === dia && x.pessoa === p.id) || {}).moedasEntregues || 0), okCb: ck('okCb'), okCartao: ck('okCartao'), okPix: ck('okPix'), updatedAt: Date.now() };
+    if (oc) { c.ocDinheiro = oc.dinheiro; c.ocCb = oc.cb; c.ocCartao = oc.cartao; c.ocPix = oc.pix; }
     const ja = FIN.conf.find(x => x.dia === dia && x.pessoa === p.id);
-    if (!ja && !c.recebido && !temEnv && !c.okCb && !c.okCartao && !c.okPix) continue; // nada a gravar
+    if (!ja && !oc && !c.recebido && !temEnv && !c.okCb && !c.okCartao && !c.okPix) continue; // nada a gravar
     confs.push(c);
   }
   try {
     await Back.gSet('fin_dias', dia, d);
     for (const c of confs) await Back.gSet('fin_conf', dia + '_' + c.pessoa, c);
-    FIN.dirty = false; toast('Fechamento do dia salvo.'); finRender();
+    FIN.dirty = false; if (FIN.imp && FIN.imp.dia === dia) FIN.imp = null; toast('Fechamento do dia salvo.'); finRender();
   } catch (e) { onWriteError(e); btn.disabled = false; btn.textContent = 'Salvar o dia'; }
 }
+
+/* ---------- importar o relatório da Ocian (PDF) ---------- */
+function carregarPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  const base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = base + 'pdf.min.js'; s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js'; res(window.pdfjsLib); }; s.onerror = () => rej(new Error('pdfjs')); document.head.appendChild(s); });
+}
+async function finImportarOcian(file) {
+  let lib; try { lib = await carregarPdfJs(); } catch (e) { toast('Não foi possível carregar o leitor de PDF. Verifique a internet.'); return; }
+  let r;
+  try {
+    const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    const itens = [];
+    for (let p = 1; p <= doc.numPages; p++) { const pg = await doc.getPage(p); const tc = await pg.getTextContent(); tc.items.forEach(i => itens.push({ str: i.str, x: i.transform[4], y: i.transform[5], page: p })); }
+    r = parseOcian(linhasDeItens(itens));
+  } catch (e) { console.error(e); toast('Não consegui ler esse PDF.'); return; }
+  if (!r.dia || !r.total) { toast('Esse arquivo não parece ser o "Relatório resumido dos caixas" da Ocian.'); return; }
+  // casar os caixas da Ocian com as pessoas do app (pelo primeiro nome)
+  const pessoas = finPessoas(); const porPessoa = {}; const reconhecidos = [], sobra = [];
+  r.caixas.forEach(k => {
+    const temValor = ['dinheiro', 'creditoBancario', 'debito', 'credito', 'pix', 'pex', 'onr'].some(f => k[f]);
+    const nk = ocianNorm(k.nome).split(' ')[0];
+    const p = pessoas.find(x => ocianNorm(x.nome).split(/[ (]/)[0] === nk);
+    if (p) { porPessoa[p.id] = { dinheiro: k.dinheiro, cb: k.creditoBancario, cartao: k.debito + k.credito, pix: k.pix + k.pex }; if (temValor) reconhecidos.push(p.nome); }
+    else if (temValor) sobra.push(k);
+  });
+  FIN.imp = { dia: r.dia, total: r.total, porPessoa, reconhecidos, sobra, arquivo: file.name, pendente: true };
+  if (FIN.dia !== r.dia) {
+    if (FIN.dirty && !(await confirmar({ titulo: 'Trocar de dia sem salvar?', texto: `O relatório é de ${fmtDia(r.dia, true)}. Há valores digitados neste dia que ainda não foram salvos.`, ok: 'Abrir o dia do relatório', perigo: true }))) { FIN.imp = null; return; }
+    FIN.dirty = false; FIN.dia = r.dia; useFinMes(r.dia.slice(0, 7)); useFechMes(r.dia.slice(0, 7));
+  }
+  FIN.dirty = false; finRender();
+}
+function finAplicarImport() {
+  const I = FIN.imp; if (!I) return; I.pendente = false;
+  const setv = (id, v) => { const i = $('#' + id); if (i) i.value = v ? brlSemSimbolo(v) : ''; };
+  FIN_OCIAN.forEach(c => setv('fd_' + c.k, I.total[c.k] || 0));
+  Object.entries(I.porPessoa).forEach(([pid, v]) => { const C = FIN.conf.find(x => x.dia === I.dia && x.pessoa === pid); if (!C) setv('fr_' + pid, v.dinheiro); });
+  FIN.dirty = true;
+  const ja = FIN.dias.some(x => x.dia === I.dia);
+  $('#fiImpMsg').innerHTML = `<div class="banner show info" style="margin-bottom:16px"><b>Relatório da Ocian de ${fmtDia(I.dia)} importado</b> (${esc(I.arquivo)}). Preenchi os totais da parte 1 e o dinheiro de cada atendente na parte 2.
+    ${I.reconhecidos.length ? `<br>Atendentes reconhecidas: ${I.reconhecidos.map(esc).join(', ')}.` : ''}
+    ${I.sobra.length ? `<br>Entraram só nos totais (sem atendente no app): ${I.sobra.map(k => `${esc(k.nome)} (${['dinheiro', 'creditoBancario', 'debito', 'credito', 'pix', 'pex', 'onr'].filter(f => k[f]).map(f => ({ dinheiro: 'dinheiro', creditoBancario: 'créd. bancário', debito: 'débito', credito: 'crédito', pix: 'PIX', pex: 'PEX', onr: 'ONR' })[f] + ' ' + brlSemSimbolo(k[f])).join(', ')})`).join('; ')}.` : ''}
+    ${ja ? '<br><b>Este dia já tinha fechamento salvo:</b> os totais foram substituídos pelos do relatório; confira antes de salvar.' : ''}
+    <br>Agora lance cheque próprio, quebra, o "acrescentar" (fora do horário) e os envelopes, e clique em <b>Salvar o dia</b>.</div>`;
+}
+
 function finMoedasMes() {
   return finPessoas().map(p => {
     const cs = FIN.conf.filter(c => c.pessoa === p.id);
@@ -1927,28 +2051,41 @@ function finMoedasMes() {
     return { p, acc, ent, saldo: acc - ent, dias: cs.filter(c => c.temEnvelope).length };
   });
 }
+// colunas do mês, na ordem da planilha
+const FIN_COLS = [
+  { k: 'dinheiro', l: 'Dinheiro (RI)', x: 'RI' }, { k: 'chequeProprio', l: 'Chq-próprio', x: 'CHQ-PRÓPRIO' }, { k: 'quebra', l: 'Quebra de cx.', x: 'QUEBRA DE CX.' },
+  { k: 'deposito', l: 'Valor depósito', x: 'VALOR DEPÓSITO', dep: 1 }, { k: 'moedas', l: 'Moedas', x: 'MOEDAS' }, { k: 'creditoBancario', l: 'Créd. bancário', x: 'CRÉD.BANCÁRIO' },
+  { k: 'onr', l: 'ONR', x: 'ONR' }, { k: 'debito', l: 'Débito', x: 'DÉBITO' }, { k: 'credito', l: 'Crédito', x: 'CRÉDITO' }, { k: 'pix', l: 'PIX QR Code', x: 'PIX QR CODE' },
+  { k: 'pex', l: 'PEX', x: 'PEX - LINK E QRCODE DE APTIDÃO' }, { k: 'pe', l: 'Valor recebido', x: 'VALOR RECEBIDO' },
+  { k: 'descontar', l: 'Descontar (dia anterior após horário)', x: 'DESCONTAR / RECEBIDO NO DIA ANTERIOR APÓS O HORÁRIO' }, { k: 'posHorario', l: 'Acrescentar (fora do horário)', x: 'ACRESCENTAR / RECEBIDO FORA DO HORÁRIO' },
+  { k: 'repassado', l: 'Valor depositado', x: 'VALOR DEPOSITADO', dep: 1 }, { k: 'despesas', l: 'Despesas', x: 'DESPESAS' }
+];
+function finMesLinhas() {
+  const DM = finDiasMes(); const RP = calcRepasses(FIN.dias);
+  DM.forEach(d => { d.repassado = RP[d.dia].rep; d.descontar = RP[d.dia].posAnt; });
+  return DM.sort((a, b) => a.dia < b.dia ? -1 : 1);
+}
 function finRenderMes(box) {
   const mes = FIN.dia.slice(0, 7);
-  const DM = finDiasMes(); const RP = calcRepasses(FIN.dias);
-  DM.forEach(d => d.repassado = RP[d.dia].rep);
+  const DM = finMesLinhas();
   const dias = Array.from(new Set(diasUteis(mes).concat(DM.map(d => d.dia)))).sort();
   const map = {}; DM.forEach(d => map[d.dia] = d);
-  const T = {}; FIN_DIA_KEYS.concat(['pe', 'repassado']).forEach(k => T[k] = DM.reduce((a, d) => a + d[k], 0));
+  const T = {}; FIN_COLS.forEach(c => T[c.k] = DM.reduce((a, d) => a + d[c.k], 0));
   const mo = finMoedasMes();
   box.innerHTML = `
     <div class="kpis">
-      <div class="card kpi main"><small>Dinheiro no mês</small><b class="num">${brl(T.dinheiro)}</b><span>${nomeMes(mes)} · ${DM.length} dia(s)</span></div>
-      <div class="card kpi"><small>Recebido Parcela Express</small><b class="num">${brl(T.pe)}</b><span>cartões + PIX + PEX</span></div>
-      <div class="card kpi"><small>Valor repassado</small><b class="num">${brl(T.repassado)}</b><span>pós-horário no mês ${brl(T.posHorario)}</span></div>
+      <div class="card kpi main"><small>Valor depósito no mês</small><b class="num">${brl(T.deposito)}</b><span>${nomeMes(mes)} · ${DM.length} dia(s)</span></div>
+      <div class="card kpi"><small>Valor recebido</small><b class="num">${brl(T.pe)}</b><span>débito + crédito + PIX + PEX</span></div>
+      <div class="card kpi"><small>Valor depositado (repasse)</small><b class="num">${brl(T.repassado)}</b><span>acrescentado fora do horário ${brl(T.posHorario)}</span></div>
       <div class="card kpi"><small>Crédito bancário</small><b class="num">${brl(T.creditoBancario)}</b><span>ONR ${brl(T.onr)}</span></div>
     </div>
     <section class="card" style="margin-bottom:18px">
-      <div class="card-h"><h2>Fechamento geral — ${nomeMes(mes)}</h2><span class="tag">Clique em um dia para abrir</span></div>
+      <div class="card-h"><h2>Fechamento diário do caixa — ${nomeMes(mes)}</h2><span class="tag">Clique em um dia para abrir</span></div>
       <div class="fe-wrap"><table class="fe num">
-        <thead><tr><th>Data</th>${FIN_OCIAN.map(c => `<th>${c.l}</th>`).join('')}<th>Recebido P. Express</th><th>Pós-horário</th><th class="dep">Valor repassado</th><th>Cheque próprio</th><th>Quebra</th><th class="dep">Depósito</th><th>Despesas</th><th style="text-align:left">Comentário</th></tr></thead>
-        <tbody>${dias.map(dia => { const d = map[dia]; if (!d) return `<tr class="vazio" data-dia="${dia}"><td>${fmtDia(dia)} <small class="mut">${diaSemana(dia)}</small></td>${FIN_OCIAN.map(() => '<td>–</td>').join('')}<td>–</td><td>–</td><td class="dep">–</td><td>–</td><td>–</td><td class="dep">–</td><td>–</td><td></td></tr>`;
-          return `<tr data-dia="${dia}"><td>${fmtDia(dia)} <small class="mut">${diaSemana(dia)}</small></td>${FIN_OCIAN.map(c => `<td>${fmt0(d[c.k])}</td>`).join('')}<td>${brlSemSimbolo(d.pe)}</td><td>${fmt0(d.posHorario)}</td><td class="dep">${brlSemSimbolo(d.repassado)}</td><td>${fmt0(d.chequeProprio)}</td><td class="${d.quebra ? 'neg' : ''}" title="${esc(d.quebraJust)}">${fmt0(d.quebra)}</td><td class="dep">${brlSemSimbolo(d.deposito)}</td><td>${fmt0(d.despesas)}</td><td style="text-align:left;white-space:normal;min-width:160px">${esc(d.obs)}${d.quebraJust ? `<br><small class="mut">Quebra: ${esc(d.quebraJust)}</small>` : ''}</td></tr>`; }).join('')}</tbody>
-        <tfoot><tr><td>Total</td>${FIN_OCIAN.map(c => `<td>${brlSemSimbolo(T[c.k])}</td>`).join('')}<td>${brlSemSimbolo(T.pe)}</td><td>${brlSemSimbolo(T.posHorario)}</td><td>${brlSemSimbolo(T.repassado)}</td><td>${brlSemSimbolo(T.chequeProprio)}</td><td>${brlSemSimbolo(T.quebra)}</td><td>${brlSemSimbolo(T.dinheiro - T.chequeProprio - T.quebra)}</td><td>${brlSemSimbolo(T.despesas)}</td><td></td></tr></tfoot>
+        <thead><tr><th>Data</th>${FIN_COLS.map(c => `<th class="${c.dep ? 'dep' : ''}" style="white-space:normal;min-width:${c.l.length > 16 ? 120 : 70}px">${c.l}</th>`).join('')}<th style="text-align:left">Observação</th></tr></thead>
+        <tbody>${dias.map(dia => { const d = map[dia]; if (!d) return `<tr class="vazio" data-dia="${dia}"><td>${fmtDia(dia)} <small class="mut">${diaSemana(dia)}</small></td>${FIN_COLS.map(c => `<td class="${c.dep ? 'dep' : ''}">–</td>`).join('')}<td></td></tr>`;
+          return `<tr data-dia="${dia}"><td>${fmtDia(dia)} <small class="mut">${diaSemana(dia)}</small></td>${FIN_COLS.map(c => c.dep ? `<td class="dep">${brlSemSimbolo(d[c.k])}</td>` : c.k === 'quebra' && d.quebra ? `<td class="neg" title="${esc(d.quebraJust)}">${brlSemSimbolo(d.quebra)}</td>` : `<td>${fmt0(d[c.k])}</td>`).join('')}<td style="text-align:left;white-space:normal;min-width:200px">${esc(d.obs)}${d.quebraJust ? `<br><small class="mut">Quebra: ${esc(d.quebraJust)}</small>` : ''}</td></tr>`; }).join('')}</tbody>
+        <tfoot><tr><td>Total</td>${FIN_COLS.map(c => `<td>${brlSemSimbolo(T[c.k])}</td>`).join('')}<td></td></tr></tfoot>
       </table></div>
     </section>
     <div class="adm-grid">
@@ -1981,20 +2118,27 @@ async function finExportar() {
   let XLSX; try { XLSX = await carregarXLSX(); } catch (e) { toast('Não foi possível carregar o exportador.'); return; }
   const mes = FIN.dia.slice(0, 7); const [y, m] = mes.split('-').map(Number);
   const money = '"R$" #,##0.00;[Red]-"R$" #,##0.00';
-  const head = ['DATA'].concat(FIN_OCIAN.map(c => c.l.toUpperCase()), ['VALOR RECEBIDO PARCELA EXPRESS', 'RECEBIDO PÓS-HORÁRIO', 'VALOR REPASSADO', 'CHEQUE PRÓPRIO', 'QUEBRA DE CAIXA', 'VALOR DEPÓSITO', 'DESPESAS', 'COMENTÁRIO', 'JUSTIFICATIVA DA QUEBRA']);
-  const lista = finDiasMes().sort((a, b) => a.dia < b.dia ? -1 : 1);
-  const RP = calcRepasses(FIN.dias);
-  const aoa = [['FECHAMENTO GERAL DE CAIXA — ' + nomeMes(mes).toUpperCase()], [], head];
-  lista.forEach(d => { const [yy, mm, dd] = d.dia.split('-').map(Number); aoa.push([(Date.UTC(yy, mm - 1, dd) - Date.UTC(1899, 11, 30)) / 86400000].concat(FIN_OCIAN.map(c => d[c.k] / 100), [null, d.posHorario / 100, null, d.chequeProprio / 100, d.quebra / 100, null, d.despesas / 100, d.obs || '', d.quebraJust || ''])); });
+  const lista = finMesLinhas();
+  // A DATA | B RI | C CHQ | D QUEBRA | E DEPÓSITO | F MOEDAS | G CRÉD.BANC | H ONR | I DÉB | J CRÉD | K PIX | L PEX | M RECEBIDO | N DESCONTAR | O ACRESCENTAR | P DEPOSITADO | Q DESPESAS | R OBS | S JUSTIF.
+  const head = [MESES[m - 1].toUpperCase()].concat(FIN_COLS.map(c => c.x), ['OBSERVAÇÃO', 'JUSTIFICATIVA DA QUEBRA']);
+  const aoa = [['FECHAMENTO DIÁRIO DO CAIXA — ' + nomeMes(mes).toUpperCase()], [], head];
+  lista.forEach(d => { const [yy, mm, dd] = d.dia.split('-').map(Number); aoa.push([(Date.UTC(yy, mm - 1, dd) - Date.UTC(1899, 11, 30)) / 86400000].concat(FIN_COLS.map(c => (c.k === 'deposito' || c.k === 'pe' || c.k === 'repassado') ? null : d[c.k] / 100), [d.obs || '', d.quebraJust || ''])); });
   const ws = XLSX.utils.aoa_to_sheet(aoa); const R0 = 4, R1 = 3 + lista.length;
-  for (let r = R0; r <= R1; r++) { ws['A' + r].z = 'dd/mm/yyyy'; 'BCDEFGHIKMNP'.split('').forEach(c => { if (ws[c + r]) ws[c + r].z = money; }); ws['J' + r] = { t: 'n', f: `F${r}+G${r}+H${r}+I${r}`, z: money }; ws['L' + r] = { t: 'n', f: r === R0 ? `J${r}+K${r}-${(lista.length ? RP[lista[0].dia].posAnt : 0) / 100}` : `J${r}+K${r}-K${r - 1}`, z: money }; ws['O' + r] = { t: 'n', f: `B${r}-M${r}-N${r}`, z: money }; }
-  if (lista.length) { const T = R1 + 1; ws['A' + T] = { t: 's', v: 'TOTAL' }; 'BCDEFGHIJKLMNOP'.split('').forEach(c => ws[c + T] = { t: 'n', f: `SUM(${c}${R0}:${c}${R1})`, z: money }); ws['!ref'] = 'A1:R' + T; }
-  ws['!cols'] = [12, 13, 11, 15, 11, 15, 15, 12, 12, 20, 16, 13, 14, 14, 15, 12, 40, 40].map(w => ({ wch: w }));
+  for (let r = R0; r <= R1; r++) {
+    ws['A' + r].z = 'dd/mm/yyyy';
+    'BCDFGHIJKLNOQ'.split('').forEach(c => { if (ws[c + r]) ws[c + r].z = money; });
+    ws['E' + r] = { t: 'n', f: `B${r}-C${r}-D${r}-F${r}`, z: money };
+    ws['M' + r] = { t: 'n', f: `I${r}+J${r}+K${r}+L${r}`, z: money };
+    if (r > R0) ws['N' + r] = { t: 'n', f: `O${r - 1}`, z: money };
+    ws['P' + r] = { t: 'n', f: `M${r}-N${r}+O${r}`, z: money };
+  }
+  if (lista.length) { const T = R1 + 1; ws['A' + T] = { t: 's', v: 'TOTAL' }; 'BCDEFGHIJKLMNOPQ'.split('').forEach(c => ws[c + T] = { t: 'n', f: `SUM(${c}${R0}:${c}${R1})`, z: money }); ws['!ref'] = 'A1:S' + T; }
+  ws['!cols'] = [12, 13, 13, 13, 14, 10, 15, 13, 12, 12, 13, 15, 15, 18, 18, 16, 11, 50, 40].map(w => ({ wch: w }));
   const mo = finMoedasMes();
   const ws2 = XLSX.utils.aoa_to_sheet([['MOEDAS POR ATENDENTE — ' + nomeMes(mes).toUpperCase()], [], ['ATENDENTE', 'DIAS', 'ACUMULADO', 'ENTREGUE', 'SALDO']].concat(mo.map(x => [x.p.nome, x.dias, x.acc / 100, x.ent / 100, x.saldo / 100])));
   Object.keys(ws2).forEach(k => { if (/^[C-E]\d+$/.test(k) && Number(k.slice(1)) > 3) ws2[k].z = money; }); ws2['!cols'] = [{ wch: 24 }, { wch: 8 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Fechamento geral'); XLSX.utils.book_append_sheet(wb, ws2, 'Moedas');
-  const nome = `FIN - FECHAMENTO GERAL DE CAIXA - ${MESES[m - 1]} ${y}.xlsx`; XLSX.writeFile(wb, nome); toast('Planilha gerada: ' + nome);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, String(y)); XLSX.utils.book_append_sheet(wb, ws2, 'MOEDAS');
+  const nome = `FIN - 00 - Fechamento Diário do caixa - ${MESES[m - 1]} ${y}.xlsx`; XLSX.writeFile(wb, nome); toast('Planilha gerada: ' + nome);
 }
 
 /* ============================================================
