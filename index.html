@@ -317,6 +317,12 @@ table.fe td.neg{color:var(--danger)!important}
 table.fe td.cx{color:#5d6d84}
 table.fe tfoot td{font-weight:800;color:#0a1f45;background:#eaf1fb;border-top:2px solid #0a1f45}
 table.fe .z{color:#c2ccd9}
+table.fe.fit{font-size:12px;table-layout:auto}
+table.fe.fit th{font-size:9.5px;letter-spacing:.02em;padding:8px 4px;white-space:normal;line-height:1.2;vertical-align:bottom}
+table.fe.fit td{padding:7px 4px;white-space:nowrap}
+table.fe.fit td:first-child small{display:block;font-size:10px;font-weight:500}
+table.fe.fit td.ob{text-align:center;max-width:40px}
+table.fe.fit td.ob span{cursor:help;font-size:13px}
 table.fe tr.hoje td:first-child{box-shadow:inset 4px 0 0 #1e6fe0}
 .fe-act{color:#1e5fd6;font-weight:800;font-size:16px}
 .fe-obs{display:block;font-size:11.5px;color:var(--muted);font-weight:500;max-width:120px;overflow:hidden;text-overflow:ellipsis}
@@ -2053,11 +2059,11 @@ function finMoedasMes() {
 }
 // colunas do mês, na ordem da planilha
 const FIN_COLS = [
-  { k: 'dinheiro', l: 'Dinheiro (RI)', x: 'RI' }, { k: 'chequeProprio', l: 'Chq-próprio', x: 'CHQ-PRÓPRIO' }, { k: 'quebra', l: 'Quebra de cx.', x: 'QUEBRA DE CX.' },
+  { k: 'dinheiro', l: 'Dinheiro (RI)', x: 'RI' }, { k: 'chequeProprio', l: 'Chq. próprio', x: 'CHQ-PRÓPRIO' }, { k: 'quebra', l: 'Quebra', x: 'QUEBRA DE CX.' },
   { k: 'deposito', l: 'Valor depósito', x: 'VALOR DEPÓSITO', dep: 1 }, { k: 'moedas', l: 'Moedas', x: 'MOEDAS' }, { k: 'creditoBancario', l: 'Créd. bancário', x: 'CRÉD.BANCÁRIO' },
-  { k: 'onr', l: 'ONR', x: 'ONR' }, { k: 'debito', l: 'Débito', x: 'DÉBITO' }, { k: 'credito', l: 'Crédito', x: 'CRÉDITO' }, { k: 'pix', l: 'PIX QR Code', x: 'PIX QR CODE' },
+  { k: 'onr', l: 'ONR', x: 'ONR' }, { k: 'debito', l: 'Débito', x: 'DÉBITO' }, { k: 'credito', l: 'Crédito', x: 'CRÉDITO' }, { k: 'pix', l: 'PIX', x: 'PIX QR CODE' },
   { k: 'pex', l: 'PEX', x: 'PEX - LINK E QRCODE DE APTIDÃO' }, { k: 'pe', l: 'Valor recebido', x: 'VALOR RECEBIDO' },
-  { k: 'descontar', l: 'Descontar (dia anterior após horário)', x: 'DESCONTAR / RECEBIDO NO DIA ANTERIOR APÓS O HORÁRIO' }, { k: 'posHorario', l: 'Acrescentar (fora do horário)', x: 'ACRESCENTAR / RECEBIDO FORA DO HORÁRIO' },
+  { k: 'descontar', l: 'Descontar (dia ant.)', x: 'DESCONTAR / RECEBIDO NO DIA ANTERIOR APÓS O HORÁRIO' }, { k: 'posHorario', l: 'Acrescentar (fora hor.)', x: 'ACRESCENTAR / RECEBIDO FORA DO HORÁRIO' },
   { k: 'repassado', l: 'Valor depositado', x: 'VALOR DEPOSITADO', dep: 1 }, { k: 'despesas', l: 'Despesas', x: 'DESPESAS' }
 ];
 function finMesLinhas() {
@@ -2081,10 +2087,10 @@ function finRenderMes(box) {
     </div>
     <section class="card" style="margin-bottom:18px">
       <div class="card-h"><h2>Fechamento diário do caixa — ${nomeMes(mes)}</h2><span class="tag">Clique em um dia para abrir</span></div>
-      <div class="fe-wrap"><table class="fe num">
-        <thead><tr><th>Data</th>${FIN_COLS.map(c => `<th class="${c.dep ? 'dep' : ''}" style="white-space:normal;min-width:${c.l.length > 16 ? 120 : 70}px">${c.l}</th>`).join('')}<th style="text-align:left">Observação</th></tr></thead>
-        <tbody>${dias.map(dia => { const d = map[dia]; if (!d) return `<tr class="vazio" data-dia="${dia}"><td>${fmtDia(dia)} <small class="mut">${diaSemana(dia)}</small></td>${FIN_COLS.map(c => `<td class="${c.dep ? 'dep' : ''}">–</td>`).join('')}<td></td></tr>`;
-          return `<tr data-dia="${dia}"><td>${fmtDia(dia)} <small class="mut">${diaSemana(dia)}</small></td>${FIN_COLS.map(c => c.dep ? `<td class="dep">${brlSemSimbolo(d[c.k])}</td>` : c.k === 'quebra' && d.quebra ? `<td class="neg" title="${esc(d.quebraJust)}">${brlSemSimbolo(d.quebra)}</td>` : `<td>${fmt0(d[c.k])}</td>`).join('')}<td style="text-align:left;white-space:normal;min-width:200px">${esc(d.obs)}${d.quebraJust ? `<br><small class="mut">Quebra: ${esc(d.quebraJust)}</small>` : ''}</td></tr>`; }).join('')}</tbody>
+      <div class="fe-wrap"><table class="fe fit num">
+        <thead><tr><th>Data</th>${FIN_COLS.map(c => `<th class="${c.dep ? 'dep' : ''}">${c.l}</th>`).join('')}<th style="text-align:center">Obs.</th></tr></thead>
+        <tbody>${dias.map(dia => { const d = map[dia]; if (!d) return `<tr class="vazio" data-dia="${dia}"><td>${fmtDia(dia)}<small class="mut">${diaSemana(dia)}</small></td>${FIN_COLS.map(c => `<td class="${c.dep ? 'dep' : ''}">–</td>`).join('')}<td></td></tr>`;
+          return `<tr data-dia="${dia}"><td>${fmtDia(dia)}<small class="mut">${diaSemana(dia)}</small></td>${FIN_COLS.map(c => c.dep ? `<td class="dep">${brlSemSimbolo(d[c.k])}</td>` : c.k === 'quebra' && d.quebra ? `<td class="neg" title="${esc(d.quebraJust)}">${brlSemSimbolo(d.quebra)}</td>` : `<td>${fmt0(d[c.k])}</td>`).join('')}<td class="ob">${d.obs || d.quebraJust ? `<span title="${esc([d.obs, d.quebraJust ? 'Quebra: ' + d.quebraJust : ''].filter(Boolean).join('\n'))}">💬</span>` : ''}</td></tr>`; }).join('')}</tbody>
         <tfoot><tr><td>Total</td>${FIN_COLS.map(c => `<td>${brlSemSimbolo(T[c.k])}</td>`).join('')}<td></td></tr></tfoot>
       </table></div>
     </section>
