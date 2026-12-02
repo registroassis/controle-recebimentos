@@ -2152,22 +2152,32 @@ async function finExportar() {
    ============================================================ */
 const TIPOS_ERRO = ['Quebra de caixa (falta de dinheiro)', 'Sobra de caixa', 'Troco errado', 'Forma de pagamento lançada errada', 'Valor lançado errado no sistema', 'Comprovante faltando (cartão / PIX)', 'Envelope / malote com diferença', 'Crédito bancário sem identificação', 'Erro no fechamento do caixa', 'Outro'];
 const TIPO_QUEBRA = TIPOS_ERRO[0];
-const ER = { de: null, ate: null, pessoa: 'all', tipo: 'all', key: null, unsubs: [], manuais: [], fechs: [], loadedM: false, loadedF: false };
-function closeErros() { ER.unsubs.forEach(u => { try { u(); } catch (e) { } }); ER.unsubs = []; ER.key = null; ER.loadedM = ER.loadedF = false; }
+const ER = { de: null, ate: null, pessoa: 'all', tipo: 'all', key: null, unsubs: [], manuais: [], fechs: [], dias: [], loadedM: false, loadedF: false, loadedD: false };
+function closeErros() { ER.unsubs.forEach(u => { try { u(); } catch (e) { } }); ER.unsubs = []; ER.key = null; ER.loadedM = ER.loadedF = ER.loadedD = false; }
 function useErros() {
   const key = ER.de + '|' + ER.ate; if (ER.key === key) return;
   closeErros(); ER.key = key;
   ER.unsubs.push(Back.gRange('fin_erros', 'dia', ER.de, ER.ate, docs => { ER.manuais = docs.map(x => normErro(x.id, x.d)).filter(Boolean); ER.loadedM = true; errLista(); }, onSubError));
   ER.unsubs.push(Back.gRange('fechamentos', 'dia', ER.de, ER.ate, docs => { ER.fechs = docs.map(x => normFech(x.id, x.d)).filter(Boolean); ER.loadedF = true; errLista(); }, onSubError));
+  ER.unsubs.push(Back.gRange('fin_dias', 'dia', ER.de, ER.ate, docs => { ER.dias = docs.map(x => normFinDia(x.id, x.d)).filter(Boolean); ER.loadedD = true; errLista(); }, onSubError));
 }
+// "Cartório (erro interno)": quebra que não é de nenhuma atendente
+const PESSOA_CARTORIO = { id: 'cartorio', nome: 'Cartório (erro interno)' };
+function errPessoas() { return finPessoas().concat([PESSOA_CARTORIO]); }
 function normErro(id, d) {
   if (!d || typeof d.dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.dia) || typeof d.pessoa !== 'string') return null;
   return { id, dia: d.dia, pessoa: d.pessoa.slice(0, 12), pessoaNome: typeof d.pessoaNome === 'string' ? d.pessoaNome.slice(0, 40) : '', tipo: typeof d.tipo === 'string' && d.tipo.trim() ? d.tipo.slice(0, 80) : 'Outro', valor: Math.max(0, numOk(d.valor)), descricao: typeof d.descricao === 'string' ? d.descricao.slice(0, 400) : '', origem: 'manual' };
 }
-function nomePessoa(id, fallback) { const p = finPessoas().find(x => x.id === id); return p ? p.nome : (fallback || id); }
+function nomePessoa(id, fallback) { const p = errPessoas().find(x => x.id === id); return p ? p.nome : (fallback || id); }
 function errTodos() {
   const auto = ER.fechs.filter(f => f.quebra > 0).map(f => ({ id: 'q_' + f.id, dia: f.dia, pessoa: 'c' + f.caixa, pessoaNome: cxName(f.caixa), tipo: TIPO_QUEBRA, valor: f.quebra, descricao: f.quebraJust || '(sem justificativa)', origem: 'fechamento' }));
-  return ER.manuais.concat(auto).sort((a, b) => a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0);
+  // quebra lançada no Fechamento do dia do Financeiro: o que passar das quebras das atendentes é do cartório
+  const doDia = ER.dias.filter(d => d.quebra > 0).map(d => {
+    const qAt = ER.fechs.filter(f => f.dia === d.dia).reduce((a, f) => a + f.quebra, 0);
+    const v = d.quebra - qAt; if (v <= 0) return null;
+    return { id: 'qd_' + d.dia, dia: d.dia, pessoa: 'cartorio', pessoaNome: PESSOA_CARTORIO.nome, tipo: TIPO_QUEBRA, valor: v, descricao: d.quebraJust || '(sem justificativa)', origem: 'dia' };
+  }).filter(Boolean);
+  return ER.manuais.concat(auto, doDia).sort((a, b) => a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0);
 }
 function errFiltrados() { return errTodos().filter(e => (ER.pessoa === 'all' || e.pessoa === ER.pessoa) && (ER.tipo === 'all' || e.tipo === ER.tipo)); }
 function errRender(box) {
@@ -2177,7 +2187,7 @@ function errRender(box) {
     <div class="fe-tools er-hide-print" style="margin-top:-4px">
       <div class="f"><label for="erDe">De</label><input type="date" id="erDe" value="${ER.de}"></div>
       <div class="f"><label for="erAte">Até</label><input type="date" id="erAte" value="${ER.ate}"></div>
-      <div class="f"><label for="erP">Quem errou</label><select id="erP"><option value="all">Todas as pessoas</option>${finPessoas().map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select></div>
+      <div class="f"><label for="erP">Quem errou</label><select id="erP"><option value="all">Todas as pessoas</option>${errPessoas().map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select></div>
       <div class="f"><label for="erT">Tipo de erro</label><select id="erT"><option value="all">Todos os tipos</option>${tipos.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select></div>
       <div class="f"><label>&nbsp;</label><div style="display:flex;gap:6px"><button class="bt" data-per="mes">Este mês</button><button class="bt" data-per="3m">3 meses</button><button class="bt" data-per="ano">Ano</button></div></div>
       <div class="sp"></div>
@@ -2199,7 +2209,7 @@ function errRender(box) {
 }
 function errLista() {
   const box = $('#erBody'); if (!box) return;
-  if (!ER.loadedM || !ER.loadedF) { box.innerHTML = '<div class="card empty">Carregando…</div>'; return; }
+  if (!ER.loadedM || !ER.loadedF || !ER.loadedD) { box.innerHTML = '<div class="card empty">Carregando…</div>'; return; }
   const L = errFiltrados();
   const quebras = L.filter(e => e.tipo === TIPO_QUEBRA);
   const vFalta = quebras.reduce((a, e) => a + e.valor, 0);
@@ -2232,18 +2242,18 @@ function errLista() {
     <section class="card">
       <div class="card-h"><h2>Ocorrências</h2><span class="tag">${L.length} registro(s)</span></div>
       <div class="fe-wrap"><table class="t num"><thead><tr><th>Data</th><th>Quem errou</th><th>Tipo</th><th>O que aconteceu</th><th class="r">Valor</th><th class="er-hide-print">Origem</th><th class="r er-hide-print"></th></tr></thead>
-      <tbody>${L.length ? L.map(e => `<tr><td style="white-space:nowrap">${fmtDia(e.dia)}/${e.dia.slice(2, 4)}</td><td><b>${esc(nomePessoa(e.pessoa, e.pessoaNome))}</b></td><td><span class="er-tag ${e.origem === 'fechamento' ? 'auto' : ''}">${esc(e.tipo)}</span></td><td style="white-space:normal;min-width:220px">${esc(e.descricao)}</td><td class="r" style="${e.valor ? 'font-weight:700' : ''}">${e.valor ? brlSemSimbolo(e.valor) : '–'}</td><td class="er-hide-print"><small class="mut">${e.origem === 'fechamento' ? 'fechamento da atendente' : 'registrado no financeiro'}</small></td><td class="r er-hide-print" style="white-space:nowrap">${e.origem === 'manual' ? `<button class="link-btn" data-ered="${e.id}">Editar</button>` : `<button class="link-btn" data-erfe="${e.dia}|${e.pessoa}">Ver dia</button>`}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">Nenhum erro registrado neste período. 👏</td></tr>'}</tbody></table></div>
+      <tbody>${L.length ? L.map(e => `<tr><td style="white-space:nowrap">${fmtDia(e.dia)}/${e.dia.slice(2, 4)}</td><td><b>${esc(nomePessoa(e.pessoa, e.pessoaNome))}</b></td><td><span class="er-tag ${e.origem !== 'manual' ? 'auto' : ''}">${esc(e.tipo)}</span></td><td style="white-space:normal;min-width:220px">${esc(e.descricao)}</td><td class="r" style="${e.valor ? 'font-weight:700' : ''}">${e.valor ? brlSemSimbolo(e.valor) : '–'}</td><td class="er-hide-print"><small class="mut">${e.origem === 'fechamento' ? 'fechamento da atendente' : e.origem === 'dia' ? 'fechamento do dia (financeiro)' : 'registrado no financeiro'}</small></td><td class="r er-hide-print" style="white-space:nowrap">${e.origem === 'manual' ? `<button class="link-btn" data-ered="${e.id}">Editar</button>` : `<button class="link-btn" data-erfe="${e.dia}|${e.pessoa}">Ver dia</button>`}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">Nenhum erro registrado neste período. 👏</td></tr>'}</tbody></table></div>
     </section>
     <p class="sub er-hide-print" style="margin-top:12px">As quebras de caixa lançadas pelas atendentes no Fechamento entram aqui sozinhas. Os demais erros você registra em "+ Registrar erro" ou pela conferência do dia.</p>`;
   box.onclick = e => {
     const ed = e.target.closest('[data-ered]'); if (ed) { const er = ER.manuais.find(x => x.id === ed.dataset.ered); if (er) errAbrir(er, {}); return; }
-    const fe = e.target.closest('[data-erfe]'); if (fe) { const [dia, pid] = fe.dataset.erfe.split('|'); FE.caixa = pid.slice(1); FE.mes = dia.slice(0, 7); location.hash = '#fechamento'; }
+    const fe = e.target.closest('[data-erfe]'); if (fe) { const [dia, pid] = fe.dataset.erfe.split('|'); if (pid === 'cartorio') { FIN.dia = dia; FIN.aba = 'dia'; useFinMes(dia.slice(0, 7)); useFechMes(dia.slice(0, 7)); finRender(); window.scrollTo(0, 0); return; } FE.caixa = pid.slice(1); FE.mes = dia.slice(0, 7); location.hash = '#fechamento'; }
   };
 }
 function errAbrir(er, pre) {
   let ov = $('#ovF');
   if (!ov) { ov = document.createElement('div'); ov.className = 'ovf'; ov.id = 'ovF'; document.body.appendChild(ov); }
-  const pessoas = finPessoas();
+  const pessoas = errPessoas();
   const tipoAtual = er ? er.tipo : (pre.tipo || '');
   const tipoNaLista = !tipoAtual || TIPOS_ERRO.includes(tipoAtual);
   ov.innerHTML = `<div class="fmodal" role="dialog" aria-modal="true" style="max-width:640px">
@@ -2289,7 +2299,7 @@ async function errExportar() {
   let XLSX; try { XLSX = await carregarXLSX(); } catch (e) { toast('Não foi possível carregar o exportador.'); return; }
   const L = errFiltrados(); const money = '"R$" #,##0.00';
   const aoa = [['RELATÓRIO DE ERROS DE CAIXA — ' + fmtDia(ER.de) + '/' + ER.de.slice(0, 4) + ' a ' + fmtDia(ER.ate) + '/' + ER.ate.slice(0, 4)], [], ['DATA', 'QUEM ERROU', 'TIPO', 'O QUE ACONTECEU', 'VALOR', 'ORIGEM']];
-  L.forEach(e => { const [y, m, d] = e.dia.split('-').map(Number); aoa.push([(Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000, nomePessoa(e.pessoa, e.pessoaNome), e.tipo, e.descricao, e.valor / 100, e.origem === 'fechamento' ? 'Fechamento da atendente' : 'Financeiro']); });
+  L.forEach(e => { const [y, m, d] = e.dia.split('-').map(Number); aoa.push([(Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000, nomePessoa(e.pessoa, e.pessoaNome), e.tipo, e.descricao, e.valor / 100, e.origem === 'fechamento' ? 'Fechamento da atendente' : e.origem === 'dia' ? 'Fechamento do dia (financeiro)' : 'Financeiro']); });
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   for (let r = 4; r < 4 + L.length; r++) { ws['A' + r].z = 'dd/mm/yyyy'; ws['E' + r].z = money; }
   ws['!cols'] = [{ wch: 12 }, { wch: 22 }, { wch: 36 }, { wch: 60 }, { wch: 12 }, { wch: 22 }];
